@@ -26,6 +26,7 @@
 import ast
 import json
 import os
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -214,12 +215,13 @@ def run(question: str) -> str:
     return ""
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """程序入口：命令行传问题就直接回答，否则进入交互模式。"""
     if not API_KEY:
         print("请先在 .env 或环境变量里设置 LLM_API_KEY")
         raise SystemExit(1)
 
-    import sys
+    # sys.argv 是命令行参数列表：sys.argv[0] 是脚本名，其余是用户传入的问题
     if len(sys.argv) > 1:
         run(" ".join(sys.argv[1:]))
     else:
@@ -235,3 +237,9 @@ if __name__ == "__main__":
                 break
             run(q)
             print()
+
+
+# 标准入口约定：只有直接运行本文件时才调用 main()
+# （main 这个名字是习惯，不是语法规定；真正关键的是 __name__ == "__main__" 这个判断）
+if __name__ == "__main__":
+    main()
