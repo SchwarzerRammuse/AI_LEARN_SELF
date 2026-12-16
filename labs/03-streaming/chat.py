@@ -56,6 +56,7 @@ def stream_chat(messages: list) -> tuple:
 
     messages 是完整的会话历史（和昨天一样，由调用方维护）。
     """
+    
     resp = requests.post(
         URL,
         headers={
@@ -84,8 +85,10 @@ def stream_chat(messages: list) -> tuple:
 
     # iter_lines() 按行读取响应流（类似 BufferedReader.readLine()）。
     # decode_unicode=True 让 requests 自动按响应编码解码成字符串。
-    # 注意：SSE 的每一行最长可能很长，iter_lines 默认有块大小限制，这里内容够用。
+    # 注意：SSE 的每一行最长可能很长，iter_lines 默认有块
+    # 大小限制，这里内容够用。
     for raw_line in resp.iter_lines(decode_unicode=True):
+        print(raw_line)
         if not raw_line:
             continue
 
