@@ -15,8 +15,25 @@
 import json
 import os
 import sys
+from pathlib import Path
 
 import requests
+
+
+def load_dotenv() -> None:
+    """从仓库根目录的 .env 读取配置（若存在），不覆盖已设置的环境变量。"""
+    env_file = Path(__file__).resolve().parents[2] / ".env"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+load_dotenv()
 
 # 需要修改的地方集中在这里，方便换模型
 API_KEY = os.environ.get("LLM_API_KEY", "")
