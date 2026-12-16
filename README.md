@@ -90,7 +90,7 @@ AI_LEARN_SELF/
 ├── README.md            # 本文件：画像、市场认知、路线、约定、进度
 ├── docs/
 │   └── environment.md   # 本地环境部署手册（VS Code 扩展、Python、Git/SSH、.env）
-├── notes/               # 学习笔记（YYYY-MM-DD.md），TEMPLATE.md 是模板
+├── notes/               # 学习笔记（YYYY-MM-DD.md），TEMPLATE.md 是模板；embedding-向量化.md 是概念专题
 ├── labs/                # 手写练习（脱离框架的小实验，Python 为主）
 │   ├── 01-hello-llm/    # 第 1 天：调通模型 API
 │   ├── 02-multi-turn/   # 第 2 天：手写多轮对话（维护 messages 历史）
