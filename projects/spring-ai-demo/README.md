@@ -16,7 +16,11 @@ spring-ai-demo/
     │   ├── SpringAiDemoApplication.java          # 启动类
     │   ├── config/ChatMemoryConfig.java          # 记忆组件 Bean（Builder 默认内存仓库 + 20 条窗口）
     │   ├── controller/ChatController.java        # /chat 与 /chat/stream
-    │   └── controller/ConversationController.java # /chat/multi 多轮对话（ChatMemory）
+    │   ├── controller/ConversationController.java # /chat/multi 多轮对话（ChatMemory）
+    │   ├── controller/ToolController.java        # /chat/tool 工具调用（@Tool，框架自动执行循环）
+    │   └── tools/
+    │       ├── WeatherTools.java                 # @Tool getWeather（演示假数据）
+    │       └── CalculatorTools.java              # @Tool calculate（自带四则运算解析器）
     └── resources/application.yml            # 模型配置（读仓库根目录 .env 的 LLM_API_KEY）
 ```
 
@@ -30,6 +34,7 @@ spring-ai-demo/
 | `stream=True` + 解析 SSE 分片 | `.stream().content()` 返回 `Flux<String>`，框架自动处理 SSE |
 | `.env` 里 `LLM_API_KEY` | `application.yml` 里 `api-key: ${LLM_API_KEY:}` + `spring.config.import` |
 | 手写版自己维护 `history` 列表并每轮重发 | `ChatMemory` + `MessageChatMemoryAdvisor`：框架自动「取历史 → 拼 messages → 写回本轮」，用 `.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, id))` 指定会话 |
+| 手写 JSON Schema + 解析 `tool_calls` + `role=tool` 回填 + 循环 | `@Tool` / `@ToolParam` 注解 + `.tools(...)` / `.defaultTools(...)`，工具执行循环由框架 `ToolCallingManager` 自动完成 |
 
 ## 运行
 
@@ -57,6 +62,10 @@ curl.exe "http://localhost:8080/chat/multi?conversationId=u1&message=我叫什�
 curl.exe -N "http://localhost:8080/chat/multi/stream?conversationId=u1&message=再复述一下我的名字"
 # 清空某个会话的记忆
 curl.exe -X DELETE "http://localhost:8080/chat/multi/u1"
+
+# 工具调用（模型自己决定调 getWeather / calculate）
+curl.exe "http://localhost:8080/chat/tool?message=成都天气如何？顺便算一下 12*(7+3)"
+curl.exe -N "http://localhost:8080/chat/tool/stream?message=自贡天气怎么样"
 ```
 
 ## 多轮对话要点（ChatMemory）
@@ -67,8 +76,17 @@ curl.exe -X DELETE "http://localhost:8080/chat/multi/u1"
 - `MessageChatMemoryAdvisor`：挂在 `ChatClient` 上的拦截器。请求前从 ChatMemory 读历史拼进本次 messages，响应后把用户消息和模型回复写回 ChatMemory——业务代码不用自己拼历史。
 - 会话隔离靠 `.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))`，参数名常量值是 `chat_memory_conversation_id`。
 
+## 工具调用要点（@Tool）
+
+- `@Tool(description = "...")` 加在 Spring Bean 的 public 方法上；`@ToolParam(description = "...")` 加在参数上。description 是给模型看的，决定模型选不选、怎么填参数。
+- 注册方式：`ChatClient.Builder.defaultTools(bean...)`（全局默认）或请求级 `.tools(bean...)`；框架扫描方法自动生成 JSON Schema，模型返回 `tool_calls` 后通过反射执行方法，再把结果以 tool 消息回填继续对话。
+- 整个「模型要调工具 → 执行 → 回填 → 再问模型」循环由框架自动完成，业务只写一次 `.call()` / `.stream()`，不用像 labs/04 那样手写 `while` 和 `tool_call_id` 拼接。
+- 工具方法里打了 `[tool]` 日志，跑完看控制台能确认模型真实调用了哪个工具、传了什么参数。
+- 工具失败时建议 catch 后返回错误文本，让模型决定怎么答复用户，而不是把异常抛出去中断流程。
+- 安全：工具参数是模型生成的外部输入，不要直接丢给 SpEL / 脚本引擎执行（`CalculatorTools` 用手写四则解析器替代）。
+
 ## 下一步
 
 - [x] 多轮对话（ChatMemory / 会话 ID）——`ConversationController` + `ChatMemoryConfig`，已实测：同会话记得名字、换会话不知道、清空后忘掉
-- [ ] 工具调用（`@Tool` 注解，把 labs/04 用 Spring AI 重写）
+- [x] 工具调用（`@Tool` 注解，把 labs/04 用 Spring AI 重写）——`ToolController` + `WeatherTools` + `CalculatorTools`，已实测：天气与计算两个工具均被调用，流式接口正常
 - [ ] RAG：文档解析 → 切分 → 向量库 → 检索 → 带引用回答
