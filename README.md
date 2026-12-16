@@ -84,6 +84,8 @@
 ```
 AI_LEARN_SELF/
 ├── README.md            # 本文件：画像、市场认知、路线、约定、进度
+├── docs/
+│   └── environment.md   # 本地环境部署手册（VS Code 扩展、Python、Git/SSH、.env）
 ├── notes/               # 学习笔记（YYYY-MM-DD.md），TEMPLATE.md 是模板
 ├── labs/                # 手写练习（脱离框架的小实验，Python 为主）
 │   ├── 01-hello-llm/    # 第 1 天：调通模型 API
@@ -114,6 +116,7 @@ git push
 ### 给协作者（AI 助手）的说明
 
 - 先读本文件 + `notes/` 最新笔记再动手；不要推翻「二、3」「二、4」「三」里已经拍板的决策。
+- 换电脑/配环境先读 `docs/environment.md`（VS Code 安装与扩展清单、Python 路径、SSH 配置、`.env` 约定），里面有新电脑的复现命令。
 - 以学习为目的：**优先解释原理、给骨架和注释、引导思考**，不要把整套答案直接写完；`labs/` 里的代码要保证学习者能讲清每一行。
 - 学习者 **Python 基础薄弱**：Python 代码须带充分注释，并尽量对照 Java 语法解释（参照 `labs/01-hello-llm/chat.py` 的注释风格）。
 - 主项目用 Java（Spring AI 或 LangChain4j 二选一），不要把主项目改成 Python。
@@ -124,7 +127,7 @@ git push
 
 ## 七、本地运行环境（这台电脑的实际情况）
 
-- Windows，PowerShell；VS Code（用户级安装，已装 Python 扩展）。
+- Windows，PowerShell；VS Code 1.149.1（用户级安装；已装扩展：Python、Debugpy、Python Envs、Pylance、Markdown Preview Enhanced。完整清单与新电脑部署步骤见 `docs/environment.md`）。
 - **Python**：`C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe`（3.13.17，已装 `requests`）；VS Code 解释器已在 `.vscode/settings.json` 指到它。
 - **JDK 21**；IntelliJ IDEA 2023.2.1（预留写 Java 主项目）。
 - **Git 2.28**：远程 `origin` 为 `git@github.com:SchwarzerRammuse/AI_LEARN_SELF.git`（SSH）。
