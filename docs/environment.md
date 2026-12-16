@@ -9,7 +9,8 @@
 | 系统 | Windows | PowerShell 7.6 |
 | VS Code | 1.149.1 | 用户级安装：`%LOCALAPPDATA%\Programs\Microsoft Visual Studio Code` |
 | Python | 3.13.17 | 用户级安装：`%LOCALAPPDATA%\Programs\Python\Python313\python.exe`，已 `pip install requests` |
-| JDK | 21.0.13.1 (LTS) | 已有，留给阶段二的 Java 主项目 |
+| JDK | 21.0.13.1 (LTS) | `C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2`，用于阶段二 Java 主项目 |
+| Maven | 3.9.16 | `C:\Users\laiju\tools\maven\apache-maven-3.9.16`，`~/.m2/settings.xml` 已配阿里云镜像（maven.aliyun.com/repository/public） |
 | IntelliJ IDEA | 2023.2.1 | 已有 |
 | Git | 2.28.0 | 已有，远程走 SSH |
 | 本机代理 | 127.0.0.1:7897 | 代理软件开启时可用（Clash 类，系统代理已指向它） |
