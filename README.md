@@ -79,7 +79,8 @@
 - [x] 多轮对话：`ChatMemory`（`MessageWindowChatMemory`，最多 20 条窗口）+ `MessageChatMemoryAdvisor`，按 `conversationId` 隔离、支持清空（`/chat/multi`、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`）
 - [x] 工具调用：`@Tool` / `@ToolParam` 注解 + `defaultTools(...)`，框架自动生成 schema 并执行「调工具→回填→再问模型」循环（`/chat/tool`、`/chat/tool/stream`，含 `getWeather`、`calculate` 两个工具）
 - [x] RAG 最小闭环：`TokenTextSplitter` 切分 + `EmbeddingModel`（硅基流动 `BAAI/bge-m3`）+ 内存余弦检索 + 带引用回答（`/rag`，已实测：问题按语义命中对应知识库）
-- [ ] 阶段二继续：RAG 进阶（框架 `VectorStore` / Milvus 持久化）← **下一步**
+- [x] RAG 进阶：接入框架 `VectorStore` 标准接口（`SimpleVectorStore` 内存实现），`RagService` 只依赖 `VectorStore`，为换真实向量库铺路
+- [ ] 阶段二继续：接真实向量数据库（Milvus / PGVector，持久化 + 大规模检索）← **下一步**
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -157,6 +158,7 @@ git push
 - [x] Spring Boot + Spring AI 项目骨架（`projects/spring-ai-demo`，含 `/chat`、`/chat/stream`）
 - [x] 多轮对话记忆（`ChatMemory` + `MessageChatMemoryAdvisor`，按 `conversationId` 隔离）
 - [x] RAG 最小闭环：文档切分 → embedding（bge-m3）→ 内存余弦检索 → 带引用回答（`/rag`）
+- [x] 接入框架 `VectorStore` 标准接口（`SimpleVectorStore`）
 - [x] 工具调用模块（`@Tool` 天气查询 / 计算器，`ToolController` 已实测；后续可扩展查数据库 / 调业务 API）
 
 ### 阶段三：生产化（第 6–8 周）

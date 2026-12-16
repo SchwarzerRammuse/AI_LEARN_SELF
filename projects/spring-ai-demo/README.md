@@ -15,11 +15,12 @@ spring-ai-demo/
     ├── java/com/ailearn/aidemo/
     │   ├── SpringAiDemoApplication.java          # 启动类
     │   ├── config/ChatMemoryConfig.java          # 记忆组件 Bean（Builder 默认内存仓库 + 20 条窗口）
+    │   ├── config/VectorStoreConfig.java         # 向量库 Bean（SimpleVectorStore 内存实现）
     │   ├── controller/ChatController.java        # /chat 与 /chat/stream
     │   ├── controller/ConversationController.java # /chat/multi 多轮对话（ChatMemory）
     │   ├── controller/ToolController.java        # /chat/tool 工具调用（@Tool，框架自动执行循环）
     │   ├── controller/RagController.java         # /rag RAG 问答（检索增强）
-    │   ├── service/RagService.java               # RAG 核心：切分→向量化→余弦检索→带引用回答
+    │   ├── service/RagService.java               # RAG 核心：切分→VectorStore 检索→带引用回答
     │   ├── dto/RagAnswer.java                    # /rag 返回结构（answer + sources）
     │   └── tools/
     │       ├── WeatherTools.java                 # @Tool getWeather（演示假数据）
@@ -96,9 +97,10 @@ curl.exe "http://localhost:8080/rag?question=Java后端转AI应用开发，成�
 
 ## RAG 要点（检索增强生成）
 
-- **六个环节**：加载文档 → 切分（`TokenTextSplitter`，200 token / 30 overlap）→ 向量化（`EmbeddingModel`）→ 存向量库（本版用内存 List 模拟）→ 检索（问题向量化后算余弦相似度取 top-3）→ 带引用回答（`ChatClient`）。
+- **六个环节**：加载文档 → 切分（`TokenTextSplitter`，200 token / 30 overlap）→ 向量化（`EmbeddingModel`，由 VectorStore 内部自动做）→ 存向量库（`SimpleVectorStore` 内存实现）→ 检索（`VectorStore.similaritySearch` 取 top-3）→ 带引用回答（`ChatClient`）。
+- **VectorStore 是标准接口**：`RagService` 只依赖 `VectorStore`，不关心底层是内存还是 Milvus。换数据库时只改 `VectorStoreConfig` 里的 Bean 实现，业务代码一行不动。
 - **chat 和 embedding 是两套模型**：DeepSeek 只提供 chat，没有 embedding 接口；本项目的向量模型走硅基流动免费 `BAAI/bge-m3`（OpenAI 兼容）。两套 key/base-url 在 `application.yml` 里分开配，互不影响。
-- **为什么用向量而不是关键词**：关键词只能匹配字面相同，向量能把"语义相近"变成"向量距离近"。`RagService.cosine()` 就是最基础的余弦相似度实现，20 行看懂向量检索的数学含义。
+- **为什么用向量而不是关键词**：关键词只能匹配字面相同，向量能把"语义相近"变成"向量距离近"。上一版在 `RagService` 里手写 `cosine()` 看清了这层数学含义；这一版换成 `VectorStore` 后，余弦相似度由 `SimpleVectorStore` 内部的 `EmbeddingMath.cosineSimilarity` 做——数学没变，只是封装进了接口。
 - **懒加载索引**：第一次调 `/rag` 才加载并向量化 `classpath:knowledge/*.md`，避免服务启动就依赖 embedding key。
 - **运行前配置**：在仓库根 `.env` 里把 `EMBEDDING_API_KEY=` 填上硅基流动的 key（`https://cloud.siliconflow.cn`，免费模型 `BAAI/bge-m3`）。当前本机已配置并实测；换机器部署时需重新填。
 
@@ -107,4 +109,5 @@ curl.exe "http://localhost:8080/rag?question=Java后端转AI应用开发，成�
 - [x] 多轮对话（ChatMemory / 会话 ID）——`ConversationController` + `ChatMemoryConfig`，已实测：同会话记得名字、换会话不知道、清空后忘掉
 - [x] 工具调用（`@Tool` 注解，把 labs/04 用 Spring AI 重写）——`ToolController` + `WeatherTools` + `CalculatorTools`，已实测：天气与计算两个工具均被调用，流式接口正常
 - [x] RAG 最小闭环（内存余弦检索）——`RagService` + `RagController` + 3 篇知识库，已实测：语义命中对应知识库并带来源
-- [ ] RAG 进阶：换框架 `VectorStore` / Milvus，持久化向量、更大规模文档
+- [x] RAG 进阶：换框架 `VectorStore` 标准接口（`SimpleVectorStore` 内存实现），业务代码只依赖 `VectorStore`
+- [ ] RAG 进阶：接真实向量数据库（Milvus / PGVector），持久化向量、更大规模文档
