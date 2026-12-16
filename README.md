@@ -74,8 +74,8 @@
 - [x] 第 2 天：手写多轮对话（`labs/02-multi-turn/chat.py`）
 - [x] 第 3 天：流式输出 SSE（`labs/03-streaming/chat.py`）
 - [x] 第 4 天：工具调用 function calling（`labs/04-tool-calling/chat.py`）
-- [ ] 第 5 天：脱离框架手写 ReAct 循环（`labs/05-react-agent/` 练习已写好，待本人运行并写笔记）← **下一步**
-- [ ] 之后按「三、技术路线」阶段二～四推进
+- [x] 第 5 天：脱离框架手写 ReAct 循环（`labs/05-react-agent/chat.py`）——**阶段一（裸 API 与原理）完成**
+- [ ] 阶段二开始：Spring Boot + Spring AI / LangChain4j 主项目骨架 ← **下一步**
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -143,7 +143,7 @@ git push
 - [x] 手写多轮对话：自己维护 messages 历史、统计 token
 - [x] 流式输出（SSE）
 - [x] 工具调用（function calling）
-- [ ] 脱离框架手写 ReAct 循环
+- [x] 脱离框架手写 ReAct 循环
 
 ### 阶段二：RAG 主项目（第 3–5 周）
 
