@@ -78,7 +78,8 @@
 - [x] 阶段二启动：`projects/spring-ai-demo` 骨架跑通（Spring Boot 4.2.0 + Spring AI 2.1.0 + DeepSeek，`/chat` 非流式与 `/chat/stream` SSE 流式接口）
 - [x] 多轮对话：`ChatMemory`（`MessageWindowChatMemory`，最多 20 条窗口）+ `MessageChatMemoryAdvisor`，按 `conversationId` 隔离、支持清空（`/chat/multi`、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`）
 - [x] 工具调用：`@Tool` / `@ToolParam` 注解 + `defaultTools(...)`，框架自动生成 schema 并执行「调工具→回填→再问模型」循环（`/chat/tool`、`/chat/tool/stream`，含 `getWeather`、`calculate` 两个工具）
-- [ ] 阶段二继续：RAG 全链路 ← **下一步**
+- [x] RAG 最小闭环：`TokenTextSplitter` 切分 + `EmbeddingModel`（硅基流动 `BAAI/bge-m3`）+ 内存余弦检索 + 带引用回答（`/rag`，代码已编译通过，待填 `EMBEDDING_API_KEY` 实测）
+- [ ] 阶段二继续：RAG 进阶（框架 `VectorStore` / Milvus 持久化）← **下一步**
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -97,7 +98,7 @@ AI_LEARN_SELF/
 │   ├── 04-tool-calling/ # 第 4 天：工具调用（function calling）
 │   └── 05-react-agent/  # 第 5 天：手写 ReAct Agent 循环
 └── projects/            # 主项目（Java + Spring AI）
-    └── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 主项目（/chat、流式、/chat/multi 多轮对话、/chat/tool 工具调用）
+    └── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 主项目（/chat、流式、/chat/multi 多轮、/chat/tool 工具调用、/rag RAG）
 ```
 
 ## 六、约定
@@ -134,7 +135,8 @@ git push
 - Windows，PowerShell；VS Code 1.149.1（用户级安装；已装扩展：Python、Debugpy、Python Envs、Pylance、Markdown Preview Enhanced。完整清单与新电脑部署步骤见 `docs/environment.md`）。
 - **Python**：`C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe`（3.13.17，已装 `requests`）；VS Code 解释器已在 `.vscode/settings.json` 指到它。
 - **JDK 21**（`C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，`~/.m2/settings.xml` 配了阿里云镜像）；IntelliJ IDEA 2023.2.1。
-- 主项目 `projects/spring-ai-demo`：Spring Boot 4.2.0 + Spring AI 2.1.0，`mvn spring-boot:run` 启动，8080 端口，`/chat`（非流式）、`/chat/stream`（SSE）、`/chat/multi`（多轮对话，带 `conversationId`）、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`（清空会话记忆）、`/chat/tool` 与 `/chat/tool/stream`（`@Tool` 工具调用：天气、计算器）。
+- 主项目 `projects/spring-ai-demo`：Spring Boot 4.2.0 + Spring AI 2.1.0，`mvn spring-boot:run` 启动，8080 端口，`/chat`（非流式）、`/chat/stream`（SSE）、`/chat/multi`（多轮对话，带 `conversationId`）、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`（清空会话记忆）、`/chat/tool` 与 `/chat/tool/stream`（`@Tool` 工具调用：天气、计算器）、`/rag`（RAG 问答，返回 answer + sources）。
+- **两套模型**：chat 走 DeepSeek（`.env` 的 `LLM_API_KEY`），embedding 走硅基流动免费 `BAAI/bge-m3`（`.env` 的 `EMBEDDING_API_KEY`，OpenAI 兼容，base-url `https://api.siliconflow.cn/v1`）。DeepSeek 没有 embedding 接口。
 - **Git 2.28**：远程 `origin` 为 `git@github.com:SchwarzerRammuse/AI_LEARN_SELF.git`（SSH）。
   - `~/.ssh/config` 已配置 `github.com` 走 `ssh.github.com:443` + 本机代理 `127.0.0.1:7897`（ProxyCommand 用 Git 自带 connect.exe）。
   - git 全局也配了 `http.https://github.com.proxy=http://127.0.0.1:7897`（HTTPS 方式备用）。
@@ -154,7 +156,7 @@ git push
 
 - [x] Spring Boot + Spring AI 项目骨架（`projects/spring-ai-demo`，含 `/chat`、`/chat/stream`）
 - [x] 多轮对话记忆（`ChatMemory` + `MessageChatMemoryAdvisor`，按 `conversationId` 隔离）
-- [ ] RAG 全链路：文档解析 → 切分 → embedding → 向量库 → 检索 → 带引用回答
+- [x] RAG 最小闭环：文档切分 → embedding（bge-m3）→ 内存余弦检索 → 带引用回答（`/rag`）
 - [x] 工具调用模块（`@Tool` 天气查询 / 计算器，`ToolController` 已实测；后续可扩展查数据库 / 调业务 API）
 
 ### 阶段三：生产化（第 6–8 周）

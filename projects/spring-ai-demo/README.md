@@ -18,10 +18,15 @@ spring-ai-demo/
     │   ├── controller/ChatController.java        # /chat 与 /chat/stream
     │   ├── controller/ConversationController.java # /chat/multi 多轮对话（ChatMemory）
     │   ├── controller/ToolController.java        # /chat/tool 工具调用（@Tool，框架自动执行循环）
+    │   ├── controller/RagController.java         # /rag RAG 问答（检索增强）
+    │   ├── service/RagService.java               # RAG 核心：切分→向量化→余弦检索→带引用回答
+    │   ├── dto/RagAnswer.java                    # /rag 返回结构（answer + sources）
     │   └── tools/
     │       ├── WeatherTools.java                 # @Tool getWeather（演示假数据）
     │       └── CalculatorTools.java              # @Tool calculate（自带四则运算解析器）
-    └── resources/application.yml            # 模型配置（读仓库根目录 .env 的 LLM_API_KEY）
+    └── resources/
+        ├── application.yml                       # 模型配置（LLM_API_KEY + EMBEDDING_API_KEY）
+        └── knowledge/*.md                        # RAG 知识库（rag/spring-ai/成都岗位）
 ```
 
 ## 与手写版的对应关系
@@ -66,6 +71,10 @@ curl.exe -X DELETE "http://localhost:8080/chat/multi/u1"
 # 工具调用（模型自己决定调 getWeather / calculate）
 curl.exe "http://localhost:8080/chat/tool?message=成都天气如何？顺便算一下 12*(7+3)"
 curl.exe -N "http://localhost:8080/chat/tool/stream?message=自贡天气怎么样"
+
+# RAG：基于本地知识库回答，并返回命中来源
+curl.exe "http://localhost:8080/rag?question=RAG和微调有什么区别"
+curl.exe "http://localhost:8080/rag?question=Java后端转AI应用开发，成都这边优先补什么"
 ```
 
 ## 多轮对话要点（ChatMemory）
@@ -85,8 +94,17 @@ curl.exe -N "http://localhost:8080/chat/tool/stream?message=自贡天气怎么�
 - 工具失败时建议 catch 后返回错误文本，让模型决定怎么答复用户，而不是把异常抛出去中断流程。
 - 安全：工具参数是模型生成的外部输入，不要直接丢给 SpEL / 脚本引擎执行（`CalculatorTools` 用手写四则解析器替代）。
 
+## RAG 要点（检索增强生成）
+
+- **六个环节**：加载文档 → 切分（`TokenTextSplitter`，200 token / 30 overlap）→ 向量化（`EmbeddingModel`）→ 存向量库（本版用内存 List 模拟）→ 检索（问题向量化后算余弦相似度取 top-3）→ 带引用回答（`ChatClient`）。
+- **chat 和 embedding 是两套模型**：DeepSeek 只提供 chat，没有 embedding 接口；本项目的向量模型走硅基流动免费 `BAAI/bge-m3`（OpenAI 兼容）。两套 key/base-url 在 `application.yml` 里分开配，互不影响。
+- **为什么用向量而不是关键词**：关键词只能匹配字面相同，向量能把"语义相近"变成"向量距离近"。`RagService.cosine()` 就是最基础的余弦相似度实现，20 行看懂向量检索的数学含义。
+- **懒加载索引**：第一次调 `/rag` 才加载并向量化 `classpath:knowledge/*.md`，避免服务启动就依赖 embedding key。
+- **运行前配置**：在仓库根 `.env` 里把 `EMBEDDING_API_KEY=` 填上硅基流动的 key（`https://cloud.siliconflow.cn`，免费模型 `BAAI/bge-m3`）。没填时 `/rag` 会返回清晰的"向量化失败"提示，不会崩。
+
 ## 下一步
 
 - [x] 多轮对话（ChatMemory / 会话 ID）——`ConversationController` + `ChatMemoryConfig`，已实测：同会话记得名字、换会话不知道、清空后忘掉
 - [x] 工具调用（`@Tool` 注解，把 labs/04 用 Spring AI 重写）——`ToolController` + `WeatherTools` + `CalculatorTools`，已实测：天气与计算两个工具均被调用，流式接口正常
-- [ ] RAG：文档解析 → 切分 → 向量库 → 检索 → 带引用回答
+- [ ] RAG 最小闭环（内存余弦检索）——`RagService` + `RagController` + 3 篇知识库，代码已编译通过；待用户填 `EMBEDDING_API_KEY` 后实测
+- [ ] RAG 进阶：换框架 `VectorStore` / Milvus，持久化向量、更大规模文档

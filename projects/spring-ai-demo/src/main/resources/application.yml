@@ -22,6 +22,14 @@ spring:
         options:
           model: deepseek-chat
           temperature: 0.7
+      # 向量模型（RAG 用）。注意：chat 和 embedding 是两套模型，可以指向不同厂商。
+      # DeepSeek 没有 embedding 接口，所以向量化走硅基流动的免费 BAAI/bge-m3（OpenAI 兼容）。
+      # key 放仓库根 .env 的 EMBEDDING_API_KEY，base-url 与 model 在此单独覆盖，互不影响 chat。
+      embedding:
+        api-key: ${EMBEDDING_API_KEY:}
+        base-url: https://api.siliconflow.cn/v1
+        options:
+          model: BAAI/bge-m3
 
 logging:
   level:
