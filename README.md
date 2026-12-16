@@ -71,7 +71,7 @@
 
 - [x] 仓库初始化：README、目录结构、`.gitignore`
 - [x] 第 1 天：申请 DeepSeek API key，跑通第一次对话调用（`labs/01-hello-llm/chat.py`）
-- [ ] 第 2 天：手写多轮对话（自己维护 messages 历史、统计 token）← **下一步**
+- [ ] 第 2 天：手写多轮对话（`labs/02-multi-turn/` 练习已写好，待本人运行并写笔记）← **下一步**
 - [ ] 流式输出（SSE）
 - [ ] 工具调用（function calling）
 - [ ] 脱离框架手写 ReAct 循环
@@ -86,7 +86,8 @@ AI_LEARN_SELF/
 ├── README.md            # 本文件：画像、市场认知、路线、约定、进度
 ├── notes/               # 学习笔记（YYYY-MM-DD.md），TEMPLATE.md 是模板
 ├── labs/                # 手写练习（脱离框架的小实验，Python 为主）
-│   └── 01-hello-llm/    # 第 1 周：调通模型 API
+│   ├── 01-hello-llm/    # 第 1 天：调通模型 API
+│   └── 02-multi-turn/   # 第 2 天：手写多轮对话（维护 messages 历史）
 └── projects/            # 主项目（Java + Spring AI / LangChain4j）
 ```
 
