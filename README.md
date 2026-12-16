@@ -80,7 +80,8 @@
 - [x] 工具调用：`@Tool` / `@ToolParam` 注解 + `defaultTools(...)`，框架自动生成 schema 并执行「调工具→回填→再问模型」循环（`/chat/tool`、`/chat/tool/stream`，含 `getWeather`、`calculate` 两个工具）
 - [x] RAG 最小闭环：`TokenTextSplitter` 切分 + `EmbeddingModel`（硅基流动 `BAAI/bge-m3`）+ 内存余弦检索 + 带引用回答（`/rag`，已实测：问题按语义命中对应知识库）
 - [x] RAG 进阶：接入框架 `VectorStore` 标准接口（`SimpleVectorStore` 内存实现），`RagService` 只依赖 `VectorStore`，为换真实向量库铺路
-- [ ] 阶段二继续：接真实向量数据库（Milvus / PGVector，持久化 + 大规模检索）← **下一步**
+- [x] RAG 接真实向量库：**Neon 云端 PostgreSQL + pgvector**（新加坡区免费档）。`spring-ai-starter-vector-store-pgvector` 自动配置 `PgVectorStore`，`RagService` 零改动；框架自动建表 `rag_documents`（`vector(1024)` + HNSW 索引）。已实测：写入 7 个切片、重启后数据仍在、相似度由 PG `<=>` 计算
+- [ ] 阶段二继续：RAG 优化（评测集 / 重排 / 多格式文档）← **下一步**
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -90,7 +91,9 @@
 AI_LEARN_SELF/
 ├── README.md            # 本文件：画像、市场认知、路线、约定、进度
 ├── docs/
-│   └── environment.md   # 本地环境部署手册（VS Code 扩展、Python、Git/SSH、.env）
+│   └── environment.md   # 本地环境部署手册（VS Code 扩展、Python、Git/SSH、.env、Neon 向量库）
+├── skills/
+│   └── ai-learn/SKILL.md  # 项目协作/复现 Skill：给后续 AI 助手一键了解现状、命令与踩坑
 ├── notes/               # 学习笔记（YYYY-MM-DD.md）；embedding-向量化.md、rag-全流程.md 是概念专题
 ├── labs/                # 手写练习（脱离框架的小实验，Python 为主）
 │   ├── 01-hello-llm/    # 第 1 天：调通模型 API
@@ -121,7 +124,7 @@ git push
 
 ### 给协作者（AI 助手）的说明
 
-- 先读本文件 + `notes/` 最新笔记再动手；不要推翻「二、3」「二、4」「三」里已经拍板的决策。
+- 先读本文件 + `skills/ai-learn/SKILL.md`（项目速查：结构/命令/配置/踩坑）+ `notes/` 最新笔记再动手；不要推翻「二、3」「二、4」「三」里已经拍板的决策。
 - 换电脑/配环境先读 `docs/environment.md`（VS Code 安装与扩展清单、Python 路径、SSH 配置、`.env` 约定），里面有新电脑的复现命令。
 - 以学习为目的：**优先解释原理、给骨架和注释、引导思考**，不要把整套答案直接写完；`labs/` 里的代码要保证学习者能讲清每一行。
 - 学习者 **Python 基础薄弱**：Python 代码须带充分注释，并尽量对照 Java 语法解释（参照 `labs/01-hello-llm/chat.py` 的注释风格）。
@@ -137,7 +140,8 @@ git push
 - **Python**：`C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe`（3.13.17，已装 `requests`）；VS Code 解释器已在 `.vscode/settings.json` 指到它。
 - **JDK 21**（`C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，`~/.m2/settings.xml` 配了阿里云镜像）；IntelliJ IDEA 2023.2.1。
 - 主项目 `projects/spring-ai-demo`：Spring Boot 4.2.0 + Spring AI 2.1.0，`mvn spring-boot:run` 启动，8080 端口，`/chat`（非流式）、`/chat/stream`（SSE）、`/chat/multi`（多轮对话，带 `conversationId`）、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`（清空会话记忆）、`/chat/tool` 与 `/chat/tool/stream`（`@Tool` 工具调用：天气、计算器）、`/rag`（RAG 问答，返回 answer + sources）。
-- **两套模型**：chat 走 DeepSeek（`.env` 的 `LLM_API_KEY`），embedding 走硅基流动免费 `BAAI/bge-m3`（`.env` 的 `EMBEDDING_API_KEY`，OpenAI 兼容，base-url `https://api.siliconflow.cn/v1`）。DeepSeek 没有 embedding 接口。
+- **两套模型**：chat 走 DeepSeek（`.env` 的 `LLM_API_KEY`），embedding 走硅基流动免费 `BAAI/bge-m3`（`.env` 的 `EMBEDDING_API_KEY`，OpenAI 兼容，base-url `https://api.siliconflow.cn/v1`，1024 维）。DeepSeek 没有 embedding 接口。
+- **向量库**：Neon 云端 PostgreSQL + pgvector（新加坡区免费档，免信用卡、5 分钟无请求自动休眠不计费）。连接信息在 `.env` 的 `PG_JDBC_URL` / `PG_USER` / `PG_PASSWORD`（JDBC 格式 `jdbc:postgresql://...?sslmode=require`，**不能**直接用 Neon 控制台的 `postgresql://` 串，且要删掉 `channel_binding=require`）。第一次 `/rag` 会触发懒加载：切分 3 篇知识库 → bge-m3 向量化 → 写入表 `rag_documents`；数据持久化在云端，重启服务不丢。本机不需要装 Docker / PostgreSQL / WSL。
 - **Git 2.28**：远程 `origin` 为 `git@github.com:SchwarzerRammuse/AI_LEARN_SELF.git`（SSH）。
   - `~/.ssh/config` 已配置 `github.com` 走 `ssh.github.com:443` + 本机代理 `127.0.0.1:7897`（ProxyCommand 用 Git 自带 connect.exe）。
   - git 全局也配了 `http.https://github.com.proxy=http://127.0.0.1:7897`（HTTPS 方式备用）。
@@ -159,6 +163,7 @@ git push
 - [x] 多轮对话记忆（`ChatMemory` + `MessageChatMemoryAdvisor`，按 `conversationId` 隔离）
 - [x] RAG 最小闭环：文档切分 → embedding（bge-m3）→ 内存余弦检索 → 带引用回答（`/rag`）
 - [x] 接入框架 `VectorStore` 标准接口（`SimpleVectorStore`）
+- [x] 接入真实向量库：Neon PostgreSQL + pgvector（`PgVectorStore` 自动配置，持久化向量与检索）
 - [x] 工具调用模块（`@Tool` 天气查询 / 计算器，`ToolController` 已实测；后续可扩展查数据库 / 调业务 API）
 
 ### 阶段三：生产化（第 6–8 周）
