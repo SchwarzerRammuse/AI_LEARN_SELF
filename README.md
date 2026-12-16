@@ -78,7 +78,7 @@
 - [x] 阶段二启动：`projects/spring-ai-demo` 骨架跑通（Spring Boot 4.2.0 + Spring AI 2.1.0 + DeepSeek，`/chat` 非流式与 `/chat/stream` SSE 流式接口）
 - [x] 多轮对话：`ChatMemory`（`MessageWindowChatMemory`，最多 20 条窗口）+ `MessageChatMemoryAdvisor`，按 `conversationId` 隔离、支持清空（`/chat/multi`、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`）
 - [x] 工具调用：`@Tool` / `@ToolParam` 注解 + `defaultTools(...)`，框架自动生成 schema 并执行「调工具→回填→再问模型」循环（`/chat/tool`、`/chat/tool/stream`，含 `getWeather`、`calculate` 两个工具）
-- [x] RAG 最小闭环：`TokenTextSplitter` 切分 + `EmbeddingModel`（硅基流动 `BAAI/bge-m3`）+ 内存余弦检索 + 带引用回答（`/rag`，代码已编译通过，待填 `EMBEDDING_API_KEY` 实测）
+- [x] RAG 最小闭环：`TokenTextSplitter` 切分 + `EmbeddingModel`（硅基流动 `BAAI/bge-m3`）+ 内存余弦检索 + 带引用回答（`/rag`，已实测：问题按语义命中对应知识库）
 - [ ] 阶段二继续：RAG 进阶（框架 `VectorStore` / Milvus 持久化）← **下一步**
 
 更细的每日进度见下方「学习路线与进度」勾选项。
@@ -90,7 +90,7 @@ AI_LEARN_SELF/
 ├── README.md            # 本文件：画像、市场认知、路线、约定、进度
 ├── docs/
 │   └── environment.md   # 本地环境部署手册（VS Code 扩展、Python、Git/SSH、.env）
-├── notes/               # 学习笔记（YYYY-MM-DD.md），TEMPLATE.md 是模板；embedding-向量化.md 是概念专题
+├── notes/               # 学习笔记（YYYY-MM-DD.md）；embedding-向量化.md、rag-全流程.md 是概念专题
 ├── labs/                # 手写练习（脱离框架的小实验，Python 为主）
 │   ├── 01-hello-llm/    # 第 1 天：调通模型 API
 │   ├── 02-multi-turn/   # 第 2 天：手写多轮对话（维护 messages 历史）
