@@ -71,8 +71,8 @@
 
 - [x] 仓库初始化：README、目录结构、`.gitignore`
 - [x] 第 1 天：申请 DeepSeek API key，跑通第一次对话调用（`labs/01-hello-llm/chat.py`）
-- [ ] 第 2 天：手写多轮对话（`labs/02-multi-turn/` 练习已写好，待本人运行并写笔记）← **下一步**
-- [ ] 流式输出（SSE）
+- [x] 第 2 天：手写多轮对话（`labs/02-multi-turn/chat.py`）
+- [ ] 第 3 天：流式输出 SSE（`labs/03-streaming/` 练习已写好，待本人运行并写笔记）← **下一步**
 - [ ] 工具调用（function calling）
 - [ ] 脱离框架手写 ReAct 循环
 - [ ] 之后按「三、技术路线」阶段二～四推进
@@ -87,7 +87,8 @@ AI_LEARN_SELF/
 ├── notes/               # 学习笔记（YYYY-MM-DD.md），TEMPLATE.md 是模板
 ├── labs/                # 手写练习（脱离框架的小实验，Python 为主）
 │   ├── 01-hello-llm/    # 第 1 天：调通模型 API
-│   └── 02-multi-turn/   # 第 2 天：手写多轮对话（维护 messages 历史）
+│   ├── 02-multi-turn/   # 第 2 天：手写多轮对话（维护 messages 历史）
+│   └── 03-streaming/    # 第 3 天：流式输出（SSE）
 └── projects/            # 主项目（Java + Spring AI / LangChain4j）
 ```
 
@@ -134,7 +135,7 @@ git push
 ### 阶段一：裸 API 与原理（第 1–2 周）
 
 - [x] 申请模型 API key，跑通第一次调用
-- [ ] 手写多轮对话：自己维护 messages 历史、统计 token
+- [x] 手写多轮对话：自己维护 messages 历史、统计 token
 - [ ] 流式输出（SSE）
 - [ ] 工具调用（function calling）
 - [ ] 脱离框架手写 ReAct 循环
