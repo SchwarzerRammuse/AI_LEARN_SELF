@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 聚合 POM（packaging=pom）：只负责把 projects/ 下的各个子项目登记为 Maven 模块，
+         自身不写代码。以后新增子项目，只需在 <modules> 里加一行。
+         IDEA 打开 projects 目录时会自动识别它，把下面的模块一次性导入。 -->
+    <groupId>com.ailearn</groupId>
+    <artifactId>ai-learn-projects</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>ai-learn-projects</name>
+
+    <modules>
+        <module>spring-ai-demo</module>
+    </modules>
+</project>
