@@ -13,8 +13,10 @@ spring-ai-demo/
 ├── pom.xml
 └── src/main/
     ├── java/com/ailearn/aidemo/
-    │   ├── SpringAiDemoApplication.java     # 启动类
-    │   └── controller/ChatController.java   # /chat 与 /chat/stream
+    │   ├── SpringAiDemoApplication.java          # 启动类
+    │   ├── config/ChatMemoryConfig.java          # 记忆组件 Bean（InMemory + 20 条窗口）
+    │   ├── controller/ChatController.java        # /chat 与 /chat/stream
+    │   └── controller/ConversationController.java # /chat/multi 多轮对话（ChatMemory）
     └── resources/application.yml            # 模型配置（读仓库根目录 .env 的 LLM_API_KEY）
 ```
 
@@ -27,6 +29,7 @@ spring-ai-demo/
 | `requests.post(...).json()` 取 `content` | `.call().content()` |
 | `stream=True` + 解析 SSE 分片 | `.stream().content()` 返回 `Flux<String>`，框架自动处理 SSE |
 | `.env` 里 `LLM_API_KEY` | `application.yml` 里 `api-key: ${LLM_API_KEY:}` + `spring.config.import` |
+| 手写版自己维护 `history` 列表并每轮重发 | `ChatMemory` + `MessageChatMemoryAdvisor`：框架自动「取历史 → 拼 messages → 写回本轮」，用 `.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, id))` 指定会话 |
 
 ## 运行
 
@@ -45,12 +48,26 @@ curl.exe "http://localhost:8080/chat?message=你好"
 
 # 流式：SSE，逐段返回（curl 加 -N 关掉缓冲才能看到逐字效果）
 curl.exe -N "http://localhost:8080/chat/stream?message=用300字介绍RAG"
+
+# 多轮对话（同一 conversationId 共享记忆，不同 id 互不影响）
+curl.exe "http://localhost:8080/chat/multi?conversationId=u1&message=我叫小明"
+curl.exe "http://localhost:8080/chat/multi?conversationId=u1&message=我叫什么名字？"
+# 多轮 + 流式
+curl.exe -N "http://localhost:8080/chat/multi/stream?conversationId=u1&message=再复述一下我的名字"
+# 清空某个会话的记忆
+curl.exe -X DELETE "http://localhost:8080/chat/multi/u1"
 ```
 
-浏览器直接打开 `http://localhost:8080/chat?message=你好` 也可以。
+## 多轮对话要点（ChatMemory）
+
+- `ChatMemory` 接口：按 `conversationId` 存取消息（`add` / `get` / `clear`），本质就是把 `labs/02` 手写的 `messages` 历史列表交给框架托管。
+- `MessageWindowChatMemory`：滑动窗口实现，`maxMessages(20)` 表示每个会话最多留 20 条，超了丢最旧的，防止上下文无限膨胀。
+- `InMemoryChatMemoryRepository`：存在内存里，**重启服务记忆就清空**；后续生产化可换 Redis / 数据库实现 `ChatMemoryRepository`。
+- `MessageChatMemoryAdvisor`：挂在 `ChatClient` 上的拦截器。请求前从 ChatMemory 读历史拼进本次 messages，响应后把用户消息和模型回复写回 ChatMemory——业务代码不用自己拼历史。
+- 会话隔离靠 `.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))`，参数名常量值是 `chat_memory_conversation_id`。
 
 ## 下一步
 
-- [ ] 多轮对话（ChatMemory / 会话 ID）
+- [x] 多轮对话（ChatMemory / 会话 ID）——`ConversationController` + `ChatMemoryConfig`，已实测：同会话记得名字、换会话不知道、清空后忘掉
 - [ ] 工具调用（`@Tool` 注解，把 labs/04 用 Spring AI 重写）
 - [ ] RAG：文档解析 → 切分 → 向量库 → 检索 → 带引用回答

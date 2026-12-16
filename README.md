@@ -76,7 +76,8 @@
 - [x] 第 4 天：工具调用 function calling（`labs/04-tool-calling/chat.py`）
 - [x] 第 5 天：脱离框架手写 ReAct 循环（`labs/05-react-agent/chat.py`）——**阶段一（裸 API 与原理）完成**
 - [x] 阶段二启动：`projects/spring-ai-demo` 骨架跑通（Spring Boot 4.2.0 + Spring AI 2.1.0 + DeepSeek，`/chat` 非流式与 `/chat/stream` SSE 流式接口）
-- [ ] 阶段二继续：多轮对话 / `@Tool` 工具调用 / RAG 全链路 ← **下一步**
+- [x] 多轮对话：`ChatMemory`（`MessageWindowChatMemory`，最多 20 条窗口）+ `MessageChatMemoryAdvisor`，按 `conversationId` 隔离、支持清空（`/chat/multi`、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`）
+- [ ] 阶段二继续：`@Tool` 工具调用 / RAG 全链路 ← **下一步**
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -95,7 +96,7 @@ AI_LEARN_SELF/
 │   ├── 04-tool-calling/ # 第 4 天：工具调用（function calling）
 │   └── 05-react-agent/  # 第 5 天：手写 ReAct Agent 循环
 └── projects/            # 主项目（Java + Spring AI）
-    └── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 入门骨架（/chat、/chat/stream）
+    └── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 主项目（/chat、/chat/stream、/chat/multi 多轮对话）
 ```
 
 ## 六、约定
@@ -132,7 +133,7 @@ git push
 - Windows，PowerShell；VS Code 1.149.1（用户级安装；已装扩展：Python、Debugpy、Python Envs、Pylance、Markdown Preview Enhanced。完整清单与新电脑部署步骤见 `docs/environment.md`）。
 - **Python**：`C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe`（3.13.17，已装 `requests`）；VS Code 解释器已在 `.vscode/settings.json` 指到它。
 - **JDK 21**（`C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，`~/.m2/settings.xml` 配了阿里云镜像）；IntelliJ IDEA 2023.2.1。
-- 主项目 `projects/spring-ai-demo`：Spring Boot 4.2.0 + Spring AI 2.1.0，`mvn spring-boot:run` 启动，8080 端口，`/chat`（非流式）、`/chat/stream`（SSE）。
+- 主项目 `projects/spring-ai-demo`：Spring Boot 4.2.0 + Spring AI 2.1.0，`mvn spring-boot:run` 启动，8080 端口，`/chat`（非流式）、`/chat/stream`（SSE）、`/chat/multi`（多轮对话，带 `conversationId`）、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`（清空会话记忆）。
 - **Git 2.28**：远程 `origin` 为 `git@github.com:SchwarzerRammuse/AI_LEARN_SELF.git`（SSH）。
   - `~/.ssh/config` 已配置 `github.com` 走 `ssh.github.com:443` + 本机代理 `127.0.0.1:7897`（ProxyCommand 用 Git 自带 connect.exe）。
   - git 全局也配了 `http.https://github.com.proxy=http://127.0.0.1:7897`（HTTPS 方式备用）。
@@ -150,13 +151,14 @@ git push
 
 ### 阶段二：RAG 主项目（第 3–5 周）
 
-- [ ] Spring Boot + Spring AI / LangChain4j 项目骨架
+- [x] Spring Boot + Spring AI 项目骨架（`projects/spring-ai-demo`，含 `/chat`、`/chat/stream`）
+- [x] 多轮对话记忆（`ChatMemory` + `MessageChatMemoryAdvisor`，按 `conversationId` 隔离）
 - [ ] RAG 全链路：文档解析 → 切分 → embedding → 向量库 → 检索 → 带引用回答
 - [ ] 工具调用模块（查数据库 / 调业务 API）
 
 ### 阶段三：生产化（第 6–8 周）
 
-- [ ] 上下文管理、多轮记忆
+- [x] 多轮记忆（阶段二已做：InMemory + 20 条滑动窗口；持久化/Redis 留到生产化阶段）
 - [ ] 权限、Token 成本控制、超时重试、限流
 - [ ] 调用链日志追踪
 - [ ] 评测集（30–50 条）与回归对比
