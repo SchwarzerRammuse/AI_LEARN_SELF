@@ -1,7 +1,6 @@
 package com.ailearn.aidemo.config;
 
 import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,9 +16,12 @@ public class ChatMemoryConfig {
 
     @Bean
     public ChatMemory chatMemory() {
+        // 说明：Spring AI 2.1.0 起 InMemoryChatMemoryRepository 被标记为 @Deprecated(forRemoval = true)，
+        // 所以不再手写 new InMemoryChatMemoryRepository()，直接用 Builder 的默认值：
+        //   - 默认仓库就是内存实现（重启服务记忆清空）
+        //   - 默认 maxMessages 就是 20
+        // 等以后要持久化（Redis / 数据库）时，再显式调用 .chatMemoryRepository(自己的实现)。
         return MessageWindowChatMemory.builder()
-                // 记忆存在内存里（重启就没了）；以后可换数据库/Redis 实现
-                .chatMemoryRepository(new InMemoryChatMemoryRepository())
                 // 滑动窗口：每个会话最多保留 20 条消息（system/user/assistant 都算），
                 // 超了就丢最旧的——对应手写版的「历史越来越长」问题，这里是框架给的兜底策略
                 .maxMessages(20)

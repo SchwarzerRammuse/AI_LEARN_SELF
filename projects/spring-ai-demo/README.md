@@ -14,7 +14,7 @@ spring-ai-demo/
 └── src/main/
     ├── java/com/ailearn/aidemo/
     │   ├── SpringAiDemoApplication.java          # 启动类
-    │   ├── config/ChatMemoryConfig.java          # 记忆组件 Bean（InMemory + 20 条窗口）
+    │   ├── config/ChatMemoryConfig.java          # 记忆组件 Bean（Builder 默认内存仓库 + 20 条窗口）
     │   ├── controller/ChatController.java        # /chat 与 /chat/stream
     │   └── controller/ConversationController.java # /chat/multi 多轮对话（ChatMemory）
     └── resources/application.yml            # 模型配置（读仓库根目录 .env 的 LLM_API_KEY）
@@ -62,7 +62,7 @@ curl.exe -X DELETE "http://localhost:8080/chat/multi/u1"
 
 - `ChatMemory` 接口：按 `conversationId` 存取消息（`add` / `get` / `clear`），本质就是把 `labs/02` 手写的 `messages` 历史列表交给框架托管。
 - `MessageWindowChatMemory`：滑动窗口实现，`maxMessages(20)` 表示每个会话最多留 20 条，超了丢最旧的，防止上下文无限膨胀。
-- `InMemoryChatMemoryRepository`：存在内存里，**重启服务记忆就清空**；后续生产化可换 Redis / 数据库实现 `ChatMemoryRepository`。
+- 默认仓库是内存实现（`InMemoryChatMemoryRepository`，Spring AI 2.1.0 起被标记 `@Deprecated(forRemoval = true)`，所以代码里不直接 new 它，交给 Builder 默认值），**重启服务记忆就清空**；后续生产化可换 Redis / 数据库实现 `ChatMemoryRepository` 并显式 `.chatMemoryRepository(...)`。
 - `MessageChatMemoryAdvisor`：挂在 `ChatClient` 上的拦截器。请求前从 ChatMemory 读历史拼进本次 messages，响应后把用户消息和模型回复写回 ChatMemory——业务代码不用自己拼历史。
 - 会话隔离靠 `.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))`，参数名常量值是 `chat_memory_conversation_id`。
 
