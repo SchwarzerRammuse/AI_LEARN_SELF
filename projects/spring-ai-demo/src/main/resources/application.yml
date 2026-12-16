@@ -12,7 +12,24 @@ spring:
   # （IDEA 里以 projects 为项目根启动时，工作目录是 projects，原先只写 ../../.env 会读不到 key 导致 401）
   config:
     import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+  # 数据源：Neon 云端 PostgreSQL（pgvector 向量库）。连接串相关值放仓库根 .env，不提交 git。
+  # 注意 JDBC 用 jdbc:postgresql:// 前缀，Neon 控制台给的 postgresql:// 不能直接用；
+  # 另外 Neon 默认串里的 channel_binding=require 是 libpq 参数，pgjdbc 不认，这里已去掉。
+  datasource:
+    url: ${PG_JDBC_URL}
+    username: ${PG_USER}
+    password: ${PG_PASSWORD}
   ai:
+    vectorstore:
+      pgvector:
+        # 向量维度必须和 embedding 模型一致：BAAI/bge-m3 是 1024 维（默认 1536 是 OpenAI 的，不改会建表失败）
+        dimensions: 1024
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        # id 用 TEXT：RagService 里每片文档有稳定 id（文件名-序号），重复启动 add() 时能按 id 覆盖更新而不是堆重复行
+        id-type: TEXT
+        table-name: rag_documents
+        initialize-schema: true
     openai:
       # 值与 .env 里的 LLM_API_KEY 对应
       api-key: ${LLM_API_KEY:}

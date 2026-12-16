@@ -47,6 +47,19 @@
             <artifactId>spring-ai-vector-store</artifactId>
         </dependency>
 
+        <!-- 真实向量库：PostgreSQL + pgvector（Spring AI 官方 starter，自动配置 PgVectorStore） -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
+        </dependency>
+
+        <!-- PostgreSQL JDBC 驱动（starter 不带，需自己加，版本由 spring-boot-starter-parent 管理） -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- WebFlux：提供响应式 Web，支持返回 Flux<String> 做 SSE 流式输出 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

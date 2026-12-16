@@ -28,6 +28,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 链路不变：加载 -> 切分 -> 向量化 -> 存向量库 -> 检索 top-k -> 拼 prompt -> 生成回答。
  * 向量化仍然由 EmbeddingModel 做（bge-m3），余弦相似度也仍然在算（SimpleVectorStore 内部有
  * EmbeddingMath.cosineSimilarity），只是这些细节被封装进了 VectorStore 接口后面。
+ *
+ * 当前实现：VectorStore 由 Spring AI 的 pgvector starter 自动配置为 PgVectorStore（Neon 云端 PostgreSQL），
+ * 向量真正落库、重启不丢。本类代码没有改——这正是依赖 VectorStore 接口而不是具体实现的好处。
  */
 @Service
 public class RagService {
@@ -131,7 +134,8 @@ public class RagService {
                 }
             }
 
-            // 一次性写入：框架会对每片调用 EmbeddingModel 向量化，再存进内存
+            // 一次性写入：框架会对每片调用 EmbeddingModel 向量化，再存入向量库（PGVector）。
+            // 切片 id 是稳定的（文件名-序号）且表 id 类型为 TEXT，重复启动时按 id 覆盖，不会堆重复行。
             vectorStore.add(documents);
             chunkCount = documents.size();
 

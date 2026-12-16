@@ -120,6 +120,12 @@ Host github.com
 LLM_API_KEY=你的DeepSeek key
 # LLM_BASE_URL=https://api.deepseek.com
 # LLM_MODEL=deepseek-chat
+# RAG 向量模型（硅基流动，免费 BAAI/bge-m3，1024 维）
+EMBEDDING_API_KEY=你的硅基流动 key
+# 向量库：Neon 云端 PostgreSQL + pgvector（注意是 jdbc: 前缀，且去掉 Neon 自带串里的 channel_binding 参数）
+PG_JDBC_URL=jdbc:postgresql://<你的Neon主机>:5432/neondb?sslmode=require
+PG_USER=<Neon用户名>
+PG_PASSWORD=<Neon密码>
 ```
 
 - 所有练习脚本都会自动从仓库根目录的 `.env` 读取 `LLM_API_KEY`，也可用环境变量临时覆盖。

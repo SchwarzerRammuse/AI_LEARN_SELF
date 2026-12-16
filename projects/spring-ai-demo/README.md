@@ -15,7 +15,6 @@ spring-ai-demo/
     ├── java/com/ailearn/aidemo/
     │   ├── SpringAiDemoApplication.java          # 启动类
     │   ├── config/ChatMemoryConfig.java          # 记忆组件 Bean（Builder 默认内存仓库 + 20 条窗口）
-    │   ├── config/VectorStoreConfig.java         # 向量库 Bean（SimpleVectorStore 内存实现）
     │   ├── controller/ChatController.java        # /chat 与 /chat/stream
     │   ├── controller/ConversationController.java # /chat/multi 多轮对话（ChatMemory）
     │   ├── controller/ToolController.java        # /chat/tool 工具调用（@Tool，框架自动执行循环）
@@ -97,12 +96,13 @@ curl.exe "http://localhost:8080/rag?question=Java后端转AI应用开发，成�
 
 ## RAG 要点（检索增强生成）
 
-- **六个环节**：加载文档 → 切分（`TokenTextSplitter`，200 token / 30 overlap）→ 向量化（`EmbeddingModel`，由 VectorStore 内部自动做）→ 存向量库（`SimpleVectorStore` 内存实现）→ 检索（`VectorStore.similaritySearch` 取 top-3）→ 带引用回答（`ChatClient`）。
-- **VectorStore 是标准接口**：`RagService` 只依赖 `VectorStore`，不关心底层是内存还是 Milvus。换数据库时只改 `VectorStoreConfig` 里的 Bean 实现，业务代码一行不动。
+- **六个环节**：加载文档 → 切分（`TokenTextSplitter`，200 token / 30 overlap）→ 向量化（`EmbeddingModel`，由 VectorStore 内部自动做）→ 存向量库（`PgVectorStore`，Neon 云端 PostgreSQL + pgvector）→ 检索（`VectorStore.similaritySearch` 取 top-3）→ 带引用回答（`ChatClient`）。
+- **VectorStore 是标准接口**：`RagService` 只依赖 `VectorStore`，不关心底层是内存还是远端的 PostgreSQL。从 `SimpleVectorStore` 换成 `PgVectorStore` 时，`RagService` 一行没改——只是把 pom 里的依赖换成 `spring-ai-starter-vector-store-pgvector`、在 `application.yml` 配好数据源和 `spring.ai.vectorstore.pgvector.*`，`PgVectorStore` 由 starter 自动配置（原来的 `VectorStoreConfig` 手工 Bean 已删除）。
+- **pgvector 关键配置**：`dimensions: 1024`（必须和 `bge-m3` 输出维度一致，默认的 1536 是 OpenAI 的）、`index-type: HNSW`、`distance-type: COSINE_DISTANCE`、`id-type: TEXT`（沿用切片稳定 id，重启重新写入时按 id 覆盖，不堆重复行）、`initialize-schema: true`（框架自动建表 `rag_documents`、建索引、开启 `vector` 扩展）。
 - **chat 和 embedding 是两套模型**：DeepSeek 只提供 chat，没有 embedding 接口；本项目的向量模型走硅基流动免费 `BAAI/bge-m3`（OpenAI 兼容）。两套 key/base-url 在 `application.yml` 里分开配，互不影响。
-- **为什么用向量而不是关键词**：关键词只能匹配字面相同，向量能把"语义相近"变成"向量距离近"。上一版在 `RagService` 里手写 `cosine()` 看清了这层数学含义；这一版换成 `VectorStore` 后，余弦相似度由 `SimpleVectorStore` 内部的 `EmbeddingMath.cosineSimilarity` 做——数学没变，只是封装进了接口。
-- **懒加载索引**：第一次调 `/rag` 才加载并向量化 `classpath:knowledge/*.md`，避免服务启动就依赖 embedding key。
-- **运行前配置**：在仓库根 `.env` 里把 `EMBEDDING_API_KEY=` 填上硅基流动的 key（`https://cloud.siliconflow.cn`，免费模型 `BAAI/bge-m3`）。当前本机已配置并实测；换机器部署时需重新填。
+- **为什么用向量而不是关键词**：关键词只能匹配字面相同，向量能把"语义相近"变成"向量距离近"。最终业务代码里看到的是 `VectorStore.similaritySearch`；底层现在由 PostgreSQL 的 pgvector 用 `<=>`（余弦距离）做计算——数学没变，只是从手写 `cosine()` → `SimpleVectorStore` 封装 → 数据库执行。
+- **懒加载索引**：第一次调 `/rag` 才加载并向量化 `classpath:knowledge/*.md`；因为向量已持久化在 Neon 库里，重启服务后数据还在（重复启动会用相同 id 覆盖写入）。
+- **运行前配置**：仓库根 `.env` 需有 `EMBEDDING_API_KEY`（硅基流动）以及向量库三项 `PG_JDBC_URL`（`jdbc:postgresql://...` 格式，去掉 Neon 串里的 `channel_binding=require`）、`PG_USER`、`PG_PASSWORD`。当前本机已配置并实测；换机器部署时需重新填。
 
 ## 下一步
 
@@ -110,4 +110,4 @@ curl.exe "http://localhost:8080/rag?question=Java后端转AI应用开发，成�
 - [x] 工具调用（`@Tool` 注解，把 labs/04 用 Spring AI 重写）——`ToolController` + `WeatherTools` + `CalculatorTools`，已实测：天气与计算两个工具均被调用，流式接口正常
 - [x] RAG 最小闭环（内存余弦检索）——`RagService` + `RagController` + 3 篇知识库，已实测：语义命中对应知识库并带来源
 - [x] RAG 进阶：换框架 `VectorStore` 标准接口（`SimpleVectorStore` 内存实现），业务代码只依赖 `VectorStore`
-- [ ] RAG 进阶：接真实向量数据库（Milvus / PGVector），持久化向量、更大规模文档
+- [x] RAG 进阶：接真实向量数据库——Neon 云端 PostgreSQL + pgvector，`PgVectorStore` 自动配置，已实测：建表/建索引/写入 7 个切片，重启后数据仍在
