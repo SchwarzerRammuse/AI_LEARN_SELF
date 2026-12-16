@@ -38,7 +38,8 @@ cd C:\Users\laiju\Desktop\AI_LEARN\projects\spring-ai-demo
 mvn spring-boot:run
 ```
 
-API key 来自仓库根目录 `.env` 的 `LLM_API_KEY`（`application.yml` 用 `optional:file:../../.env[.properties]` 引入；若不在项目目录启动，可先 `$env:LLM_API_KEY="..."`）。
+API key 来自仓库根目录 `.env` 的 `LLM_API_KEY`。`application.yml` 用 `spring.config.import` 同时兼容三种启动工作目录：仓库根（`.env`）、`projects`（`../.env`）、`projects/spring-ai-demo`（`../../.env`）。
+> 若接口报 `401 Authentication Fails`，先确认服务进程的工作目录和 `.env` 位置是否匹配上面的任一种；也可临时 `$env:LLM_API_KEY="..."` 后重启。
 
 ## 接口（默认端口 8080）
 

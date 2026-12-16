@@ -4,9 +4,14 @@ server:
 spring:
   application:
     name: spring-ai-demo
-  # 复用仓库根目录的 .env（KEY=VALUE 格式与 properties 兼容），免去每次设环境变量
+  # 复用仓库根目录的 .env（KEY=VALUE 格式与 properties 兼容），免去每次设环境变量。
+  # 同时兼容几种启动目录：
+  #   仓库根（AI_LEARN）      -> .env
+  #   projects               -> ../.env
+  #   projects/spring-ai-demo -> ../../.env
+  # （IDEA 里以 projects 为项目根启动时，工作目录是 projects，原先只写 ../../.env 会读不到 key 导致 401）
   config:
-    import: optional:file:../../.env[.properties]
+    import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
   ai:
     openai:
       # 值与 .env 里的 LLM_API_KEY 对应
