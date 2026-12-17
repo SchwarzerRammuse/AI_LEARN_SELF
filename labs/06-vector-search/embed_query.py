@@ -63,7 +63,13 @@ EMBED_MODEL = os.environ.get("EMBEDDING_MODEL", "BAAI/bge-m3")
 
 def embed(text: str) -> list[float]:
     """调 embedding 接口，把字符串变成 1024 个浮点数。"""
-    resp = requests.post(
+    # 硅基流动是国内服务，直连就行。requests 默认会自动读取 Windows 系统代理，
+    # 而本机系统代理的 https 项会被识别成 https://127.0.0.1:7897（HTTPS 代理套 HTTPS），
+    # Python 3.8 的 urllib3 处理这种代理会报 ProxyError(FileNotFoundError)。
+    # 所以这里用 trust_env=False 的 Session，忽略系统代理/环境变量里的代理，直接请求。
+    session = requests.Session()
+    session.trust_env = False
+    resp = session.post(
         f"{EMBED_BASE_URL}/embeddings",
         headers={
             "Authorization": f"Bearer {EMBED_API_KEY}",
