@@ -82,7 +82,7 @@
 - [x] RAG 进阶：接入框架 `VectorStore` 标准接口（`SimpleVectorStore` 内存实现），`RagService` 只依赖 `VectorStore`，为换真实向量库铺路
 - [x] RAG 接真实向量库：**Neon 云端 PostgreSQL + pgvector**（新加坡区免费档）。`spring-ai-starter-vector-store-pgvector` 自动配置 `PgVectorStore`，`RagService` 零改动；框架自动建表 `rag_documents`（`vector(1024)` + HNSW 索引）。已实测：写入 7 个切片、重启后数据仍在、相似度由 PG `<=>` 计算
 - [ ] 阶段二·深化：**向量库与检索（RAG-2）** 进行中 ← **当前重点**
-  - [ ] ① 手写向量检索：实验材料与参考脚本已备好（`labs/06-vector-search/embed_query.py`，待自己动手跑通并讲清楚；参考结果 Top3 相似度 0.7484 / 0.5768 / 0.4026）
+  - [x] ① 手写向量检索：`labs/06-vector-search/embed_query.py` 已跑通并理解原理（余弦距离 `<=>` 越小越相似、相似度 = 1 − 距离、ORDER BY 默认 ASC；参考结果 Top3 相似度 0.7484 / 0.5768 / 0.4026）
   - [ ] ② 索引原理与调参；③ 元数据过滤 + 混合检索（落到 `spring-ai-demo`）；④ 评测集与指标；⑤ Qdrant 对比；⑥ 收口（详见「八、阶段二·深化」）
 - [ ] 阶段二继续：RAG 优化（重排 / 多格式文档）
 
@@ -175,7 +175,7 @@ git push
 
 > 目标：从「会用 VectorStore」到「能讲清、能调优、能评测、能换库」。专题笔记：`notes/向量库与检索.md`。
 
-- [ ] ① 手写一次向量检索（0.5–1 天）：不用 Spring AI，SQL 里 `1 - (embedding <=> ...::vector)` 算相似度取 TopK；对比关键词 `ILIKE`。**实验材料已备好：`labs/06-vector-search/`，待学习者自己动手完成后再勾选**
+- [x] ① 手写一次向量检索（0.5–1 天）：不用 Spring AI，SQL 里 `1 - (embedding <=> ...::vector)` 算相似度取 TopK；对比关键词 `ILIKE`。**已跑通并答对三个思考题**（产物：`labs/06-vector-search/`）
 - [ ] ② 索引原理与调参（1 天）：HNSW（`m` / `ef_construction` / `ef_search`）、IVFFlat（`lists` / `probes`）；`rag_bench` 5 万条随机向量基准；`EXPLAIN ANALYZE`；recall@10 与延迟权衡
 - [ ] ③ 元数据过滤 + 混合检索（1–1.5 天）：`metadata` 过滤、PG 全文检索（中文限制）、RRF 融合；**落到 `spring-ai-demo` 新接口**（如 `/rag` 可选 `source` 过滤 / `/rag/hybrid`）
 - [ ] ④ 检索评测（1–1.5 天）：20 条评测集（问题 → 期望来源），脚本算 recall@3 / MRR；对比 topK=3/5、切分参数 200/30 vs 100/20。产物：`labs/07-rag-eval/`
