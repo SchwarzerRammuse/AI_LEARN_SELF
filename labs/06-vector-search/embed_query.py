@@ -24,6 +24,9 @@
 ──────────────────────────────────────────────
 """
 
+# 让 Python 3.8 也能用 list[float] 这种类型标注（3.9+ 才原生支持）
+from __future__ import annotations
+
 import os
 import sys
 from pathlib import Path
@@ -113,7 +116,9 @@ def run_sql(vec_literal: str) -> None:
         return
     # .env 里存的是 JDBC 串 jdbc:postgresql://...，psycopg 需要去掉 jdbc: 前缀；
     # 用户名/密码是单独的 PG_USER / PG_PASSWORD，用关键字参数传入。
-    conninfo = os.environ.get("PG_JDBC_URL", "").removeprefix("jdbc:")
+    conninfo = os.environ.get("PG_JDBC_URL", "")
+    if conninfo.startswith("jdbc:"):          # Python 3.8 没有 str.removeprefix，手动切
+        conninfo = conninfo[len("jdbc:"):]
     if not conninfo:
         print("缺少 PG_JDBC_URL（仓库根 .env）")
         return
