@@ -111,3 +111,13 @@ curl.exe "http://localhost:8080/rag?question=Java后端转AI应用开发，成�
 - [x] RAG 最小闭环（内存余弦检索）——`RagService` + `RagController` + 3 篇知识库，已实测：语义命中对应知识库并带来源
 - [x] RAG 进阶：换框架 `VectorStore` 标准接口（`SimpleVectorStore` 内存实现），业务代码只依赖 `VectorStore`
 - [x] RAG 进阶：接真实向量数据库——Neon 云端 PostgreSQL + pgvector，`PgVectorStore` 自动配置，已实测：建表/建索引/写入 7 个切片，重启后数据仍在
+
+## 阶段二·深化（向量库与检索 RAG-2，规划）
+
+> 路线见仓库根 `README.md` 八；专题笔记 `notes/向量库与检索.md`。
+
+- [x] ① 手写一次向量检索（独立实验，见 `labs/06-vector-search/`）：`1 - (embedding <=> ...::vector)` 算相似度，结果与 `/rag` 一致
+- [ ] ② 索引与调参（独立实验：`rag_bench` 基准表 + `EXPLAIN ANALYZE` + HNSW 参数）
+- [ ] ③ **本项目改造**：`/rag` 支持按 `metadata.source` 过滤（`SearchRequest.filter`）；新增混合检索接口（PG 关键词召回 + 向量召回 + RRF 融合，如 `/rag/hybrid`）
+- [ ] ④ 检索评测（独立实验 `labs/07-rag-eval/`：20 条评测集、recall@3 / MRR）
+- [ ] ⑤ Qdrant 对比（了解 Spring AI 换 `VectorStore` 实现的方式）

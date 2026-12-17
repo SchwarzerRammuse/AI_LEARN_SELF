@@ -67,7 +67,7 @@
 5. 暂不碰：模型训练、微调、论文、算法岗方向。
 6. **只要有修改就提交 git 并推送**：改完笔记、代码、配置，立刻提交，不攒着。
 
-## 四、当前进度（截至 2026-12-16）
+## 四、当前进度（截至 2026-12-17）
 
 - [x] 仓库初始化：README、目录结构、`.gitignore`
 - [x] 第 1 天：申请 DeepSeek API key，跑通第一次对话调用（`labs/01-hello-llm/chat.py`）
@@ -81,7 +81,10 @@
 - [x] RAG 最小闭环：`TokenTextSplitter` 切分 + `EmbeddingModel`（硅基流动 `BAAI/bge-m3`）+ 内存余弦检索 + 带引用回答（`/rag`，已实测：问题按语义命中对应知识库）
 - [x] RAG 进阶：接入框架 `VectorStore` 标准接口（`SimpleVectorStore` 内存实现），`RagService` 只依赖 `VectorStore`，为换真实向量库铺路
 - [x] RAG 接真实向量库：**Neon 云端 PostgreSQL + pgvector**（新加坡区免费档）。`spring-ai-starter-vector-store-pgvector` 自动配置 `PgVectorStore`，`RagService` 零改动；框架自动建表 `rag_documents`（`vector(1024)` + HNSW 索引）。已实测：写入 7 个切片、重启后数据仍在、相似度由 PG `<=>` 计算
-- [ ] 阶段二继续：RAG 优化（评测集 / 重排 / 多格式文档）← **下一步**
+- [ ] 阶段二·深化：**向量库与检索（RAG-2）** 进行中 ← **当前重点**
+  - [x] ① 手写向量检索：`labs/06-vector-search/embed_query.py` 直接查 Neon `rag_documents`（余弦距离 `<=>`，Top3 相似度 0.7484 / 0.5768 / 0.4026，与 Spring AI 结果一致）
+  - [ ] ② 索引原理与调参；③ 元数据过滤 + 混合检索（落到 `spring-ai-demo`）；④ 评测集与指标；⑤ Qdrant 对比；⑥ 收口（详见「八、阶段二·深化」）
+- [ ] 阶段二继续：RAG 优化（重排 / 多格式文档）
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -94,13 +97,15 @@ AI_LEARN_SELF/
 │   └── environment.md   # 本地环境部署手册（VS Code 扩展、Python、Git/SSH、.env、Neon 向量库）
 ├── skills/
 │   └── ai-learn/SKILL.md  # 项目协作/复现 Skill：给后续 AI 助手一键了解现状、命令与踩坑
-├── notes/               # 学习笔记（YYYY-MM-DD.md）；embedding-向量化.md、rag-全流程.md 是概念专题
+├── notes/               # 学习笔记（YYYY-MM-DD.md）；概念专题：embedding-向量化.md、rag-全流程.md、向量库与检索.md
 ├── labs/                # 手写练习（脱离框架的小实验，Python 为主）
 │   ├── 01-hello-llm/    # 第 1 天：调通模型 API
 │   ├── 02-multi-turn/   # 第 2 天：手写多轮对话（维护 messages 历史）
 │   ├── 03-streaming/    # 第 3 天：流式输出（SSE）
 │   ├── 04-tool-calling/ # 第 4 天：工具调用（function calling）
-│   └── 05-react-agent/  # 第 5 天：手写 ReAct Agent 循环
+│   ├── 05-react-agent/  # 第 5 天：手写 ReAct Agent 循环
+│   ├── 06-vector-search/# 阶段二深化①：手写 pgvector 向量检索 SQL（embed_query.py + sql/）
+│   └── 07-rag-eval/     # 阶段二深化④：检索评测（评测集 + recall@k / MRR 脚本）
 └── projects/            # 主项目（Java + Spring AI）
     └── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 主项目（/chat、流式、/chat/multi 多轮、/chat/tool 工具调用、/rag RAG）
 ```
@@ -165,6 +170,17 @@ git push
 - [x] 接入框架 `VectorStore` 标准接口（`SimpleVectorStore`）
 - [x] 接入真实向量库：Neon PostgreSQL + pgvector（`PgVectorStore` 自动配置，持久化向量与检索）
 - [x] 工具调用模块（`@Tool` 天气查询 / 计算器，`ToolController` 已实测；后续可扩展查数据库 / 调业务 API）
+
+### 阶段二·深化：向量库与检索（RAG-2，当前重点，5–7 天）
+
+> 目标：从「会用 VectorStore」到「能讲清、能调优、能评测、能换库」。专题笔记：`notes/向量库与检索.md`。
+
+- [x] ① 手写一次向量检索（0.5–1 天）：不用 Spring AI，SQL 里 `1 - (embedding <=> ...::vector)` 算相似度取 TopK；对比关键词 `ILIKE`。产物：`labs/06-vector-search/`
+- [ ] ② 索引原理与调参（1 天）：HNSW（`m` / `ef_construction` / `ef_search`）、IVFFlat（`lists` / `probes`）；`rag_bench` 5 万条随机向量基准；`EXPLAIN ANALYZE`；recall@10 与延迟权衡
+- [ ] ③ 元数据过滤 + 混合检索（1–1.5 天）：`metadata` 过滤、PG 全文检索（中文限制）、RRF 融合；**落到 `spring-ai-demo` 新接口**（如 `/rag` 可选 `source` 过滤 / `/rag/hybrid`）
+- [ ] ④ 检索评测（1–1.5 天）：20 条评测集（问题 → 期望来源），脚本算 recall@3 / MRR；对比 topK=3/5、切分参数 200/30 vs 100/20。产物：`labs/07-rag-eval/`
+- [ ] ⑤ 换专用向量库 Qdrant 对比（1–2 天，**要做**）：本机起 Qdrant，同一批切片建 collection，对比结果与延迟；了解 Spring AI 的 Qdrant 接入
+- [ ] ⑥ 收口（0.5 天）：能用自己的话讲清 pgvector 定位与边界、索引调参、过滤与混合检索、评测方法、何时换库
 
 ### 阶段三：生产化（第 6–8 周）
 

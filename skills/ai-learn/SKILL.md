@@ -8,7 +8,7 @@ description: AI_LEARN_SELF 学习仓库的协作与复现速查：项目结构�
 ## 1. 这是什么
 个人从 Java 后端转 AI 应用开发的学习仓库（成都，目标 2–3 个月求职：大模型应用 / Agent / RAG 工程师，主攻 Java 技术栈）。
 - 主线：**先 Python 手写原理（阶段一，已完结）→ 再 Java + Spring AI 主项目（阶段二，进行中）**。
-- 详细背景/市场调研/路线图见仓库根 `README.md`；概念笔记在 `notes/`（重点：`embedding-向量化.md`、`rag-全流程.md`）。
+- 详细背景/市场调研/路线图见仓库根 `README.md`；概念笔记在 `notes/`（重点：`embedding-向量化.md`、`rag-全流程.md`、`向量库与检索.md`）。
 - 学习者 Python 基础薄弱、Java 扎实：Python 代码要注释充分并对照 Java；讲解优先给原理 + 骨架 + 引导，不要直接甩整套答案。
 - **不要推翻已拍板决策**：主项目用 Java（先 Spring AI，LangChain4j 只了解）；Python 仅能读能改；不碰训练/微调/算法岗；不同时学多个框架。
 
@@ -17,8 +17,10 @@ description: AI_LEARN_SELF 学习仓库的协作与复现速查：项目结构�
 README.md                 # 画像 / 市场认知 / 四阶段路线 / 约定 / 进度（总纲）
 docs/environment.md       # 环境部署手册（新电脑从零部署 checklist、.env、Neon）
 skills/ai-learn/SKILL.md  # 本文件
-notes/                    # YYYY-MM-DD.md 日志 + 概念专题
+notes/                    # YYYY-MM-DD.md 日志 + 概念专题（向量库与检索.md 为阶段二深化 RAG-2 专题）
 labs/01-hello-llm ~ 05-react-agent  # Python 手写：裸 API / 多轮 / SSE / function calling / ReAct（全部完成）
+labs/06-vector-search/    # 阶段二深化①：手写 pgvector 检索（embed_query.py 调 bge-m3 + psycopg 直查 Neon；sql/ 对照）
+labs/07-rag-eval/         # 阶段二深化④：检索评测（评测集 + recall/MRR 脚本，待填充）
 projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0 + DeepSeek(OpenAI 兼容)
   ├── controller/  ChatController, ConversationController, ToolController, RagController
   ├── config/      ChatMemoryConfig
@@ -33,7 +35,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - `/chat/tool?message=`、`/chat/tool/stream`（@Tool，框架自动执行工具循环）
 - `/rag?question=`（切分 → bge-m3 向量化 → **PgVectorStore** 检索 top-3 → 带【来源】回答）
 
-**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。下一步：RAG 优化（评测集、重排、多格式文档）。
+**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**当前重点：阶段二·深化「向量库与检索（RAG-2）」**（路线见 README 八）：① 手写向量检索已完成（`labs/06-vector-search/`，结果与 Spring AI 一致）；待做 ② 索引调参 ③ 元数据过滤+混合检索（落 `spring-ai-demo` 新接口）④ 评测集 ⑤ Qdrant 对比 ⑥ 收口。之后：RAG 优化（重排 / 多格式文档）。
 
 ## 3. 技术要点（速记）
 - 模型两套：chat = DeepSeek `https://api.deepseek.com` / `deepseek-chat`；embedding = 硅基流动 `https://api.siliconflow.cn/v1` / `BAAI/bge-m3`（**1024 维**，免费）。DeepSeek 无 embedding 接口。
@@ -42,7 +44,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - 对应关系：手写 messages ↔ ChatMemory；手写 tool_calls 循环 ↔ @Tool；手写 cosine ↔ VectorStore.similaritySearch；内存 SimpleVectorStore ↔ PgVectorStore（业务代码零改动）。
 
 ## 4. 环境与启动（详见 docs/environment.md）
-- Windows + PowerShell；JDK 21（`C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，阿里云镜像）；Python 3.13（`labs` 用，只需 requests）；IDEA 2023.2.1。
+- Windows + PowerShell；JDK 21（`C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，阿里云镜像）；Python 3.13（`labs` 用，已装 requests 与 `psycopg[binary]`）。
 - 启动：`cd projects/spring-ai-demo` → `$env:JAVA_HOME="C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2"` → `mvn spring-boot:run`（默认 8080；临时换端口 `-Dspring-boot.run.arguments=--server.port=8081`）。
 - 验证：`curl.exe "http://localhost:8080/rag?question=RAG和微调有什么区别"`（返回 answer + sources）；`python labs/01-hello-llm/chat.py "你好"`。
 - 仓库根 `.env`（**gitignored，绝不提交/不回显明文**）：`LLM_API_KEY`、`EMBEDDING_API_KEY`、`PG_JDBC_URL`、`PG_USER`、`PG_PASSWORD`。
