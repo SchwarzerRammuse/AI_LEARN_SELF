@@ -1,6 +1,6 @@
-# 06 vector-search：脱离 Spring AI，手写一次向量检索
+# 06 vector-search：脱离 Spring AI，手写一次向量检索 + 索引基准
 
-阶段二·深化（RAG-2）第 ① 步（0.5–1 天）。
+阶段二·深化（RAG-2）第 ① 步（手写检索）和第 ② 步（索引原理与调参）。
 
 ## 目标
 
@@ -48,6 +48,49 @@ python labs/06-vector-search/embed_query.py "RAG和微调有什么区别" --run
 - 响应/日志里为什么只看到 `ORDER BY embedding <=> ... LIMIT 3`，看不到 `WHERE`：**向量检索没有"相等"过滤，全是排序取前 K**。
 - 对比实验（`sql/02-keyword-search.sql`）：同一个问题换成关键词 `ILIKE '%微调%'`，只能命中字面包含"微调"的片段；如果用户问的是"**改模型参数**和查资料哪种好"（字面没有"微调"二字），关键词检索就会漏，而向量检索照样能按语义命中 `rag.md-4`。
 
+## 第 ② 步：索引原理与调参（bench_index.py）
+
+用独立的临时表 `rag_bench`（5000 条 1024 维随机向量，约 40MB，`cleanup` 可释放）亲手观察：
+没有索引时数据库怎么查、HNSW 索引长什么样、`ef_search` 怎么在「速度」和「召回率」之间做取舍。
+
+```powershell
+# 系统 Python 3.13（已装 psycopg）；在 VS Code 终端里直接 python 也可以
+& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs/06-vector-search/bench_index.py setup
+& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs/06-vector-search/bench_index.py baseline
+& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs/06-vector-search/bench_index.py build
+& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs/06-vector-search/bench_index.py tune
+& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs/06-vector-search/bench_index.py cleanup
+```
+
+每一步在看什么：
+
+| 步骤 | 执行计划关键行 | 要观察的点 |
+|---|---|---|
+| baseline | `Seq Scan` + `Sort` | 没有索引时必须把 5000 条全部算一遍距离再排序（O(N)） |
+| build | `CREATE INDEX ... USING hnsw` | 建索引用时 3.9s，索引 39 MB（比表还大是正常的） |
+| tune | `Index Scan using rag_bench_hnsw` | 只访问图里少数节点；`ef_search` 越大越慢但召回越高 |
+
+实测（2026-12-18，Neon 新加坡，5000 条随机向量，5 个查询平均）：
+
+- 无索引顺序扫描：服务端执行约 38 ms。
+- HNSW 索引（`m=16, ef_construction=64`）：
+
+| `hnsw.ef_search` | 服务端耗时 | recall@10 |
+|---|---|---|
+| 10 | 0.70 ms | 56% |
+| 20 | 0.88 ms | 60% |
+| 40（默认） | 1.35 ms | 70% |
+| 100 | 2.64 ms | 90% |
+| 200 | 3.36 ms | 98% |
+
+- `hnsw.ef_search` 是会话级参数（`SET hnsw.ef_search = 100`），只影响当前连接，不影响全局。
+- pgvector 的 HNSW 搜索返回条数不会超过 `ef_search`：若 `ef_search=1, LIMIT 10`，只返回 1 条；所以 `ef_search` 至少要不小于 `LIMIT`。
+- 随机 1024 维向量是 ANN 最难的情形（距离都挤在一起）；真实文本向量分布更有结构，相同 `ef_search` 下召回通常更高。
+- Neon 在远端，客户端 `time.perf_counter()` 测出的耗时包含网络 RTT（会到 ~90ms），所以脚本用 `EXPLAIN (ANALYZE, FORMAT JSON)` 的 `Execution Time` 做对比。
+
 ## 下一步
 
-- ② 索引与调参：`rag_bench` 5 万条随机向量、HNSW 参数、`EXPLAIN ANALYZE`、recall@10。
+- ③ 元数据过滤 + 混合检索：在 `projects/spring-ai-demo` 中加新接口（如 `/rag` 支持 `source` 过滤、`/rag/hybrid` 关键词 + 向量混合）。
+- ④ 检索评测：`labs/07-rag-eval/`（20 条评测集 + recall@k / MRR 脚本）。
+- ⑤ 专用向量库 Qdrant 对比。
+- ⑥ 收口 / 面试口径。
