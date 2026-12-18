@@ -21,6 +21,8 @@ spring-ai-demo/
     │   ├── controller/RagController.java         # /rag RAG 问答（检索增强）
     │   ├── service/RagService.java               # RAG 核心：切分→VectorStore 检索→带引用回答
     │   ├── dto/RagAnswer.java                    # /rag 返回结构（answer + sources）
+    │   ├── dto/HybridRagAnswer.java              # /rag/hybrid 返回结构（answer + hits）
+    │   ├── dto/HybridHit.java                    # 混合检索命中明细（vectorRank/keywordRank/rrfScore）
     │   └── tools/
     │       ├── WeatherTools.java                 # @Tool getWeather（演示假数据）
     │       └── CalculatorTools.java              # @Tool calculate（自带四则运算解析器）
@@ -75,6 +77,13 @@ curl.exe -N "http://localhost:8080/chat/tool/stream?message=自贡天气怎么�
 # RAG：基于本地知识库回答，并返回命中来源
 curl.exe "http://localhost:8080/rag?question=RAG和微调有什么区别"
 curl.exe "http://localhost:8080/rag?question=Java后端转AI应用开发，成都这边优先补什么"
+
+# RAG + 元数据过滤：只在指定来源文件里检索
+curl.exe "http://localhost:8080/rag?question=Java后端转AI应用开发，成都这边优先补什么&source=chengdu-ai-job.md"
+
+# 混合检索：向量召回 + 关键词召回 + RRF 融合，返回 rank 明细
+curl.exe "http://localhost:8080/rag/hybrid?question=RAG和微调有什么区别"
+curl.exe "http://localhost:8080/rag/hybrid?question=Java后端转AI应用开发，成都这边优先补什么&source=chengdu-ai-job.md"
 ```
 
 ## 多轮对话要点（ChatMemory）
@@ -117,7 +126,7 @@ curl.exe "http://localhost:8080/rag?question=Java后端转AI应用开发，成�
 > 路线见仓库根 `README.md` 八；专题笔记 `notes/向量库与检索.md`。
 
 - [x] ① 手写一次向量检索（独立实验，见 `labs/06-vector-search/`）：`1 - (embedding <=> ...::vector)` 算相似度，验证结果与 `/rag` 一致
-- [ ] ② 索引与调参（独立实验：`rag_bench` 基准表 + `EXPLAIN ANALYZE` + HNSW 参数）
-- [ ] ③ **本项目改造**：`/rag` 支持按 `metadata.source` 过滤（`SearchRequest.filter`）；新增混合检索接口（PG 关键词召回 + 向量召回 + RRF 融合，如 `/rag/hybrid`）
+- [x] ② 索引与调参（独立实验：`rag_bench` 基准表 + `EXPLAIN ANALYZE` + HNSW 参数，见 `labs/06-vector-search/bench_index.py`）
+- [x] ③ **本项目改造**：`/rag` 支持按 `metadata.source` 过滤（`SearchRequest.filterExpression` + `FilterExpressionBuilder`）；新增 `/rag/hybrid`（PG 关键词召回 + 向量召回 + RRF 融合），已实测
 - [ ] ④ 检索评测（独立实验 `labs/07-rag-eval/`：20 条评测集、recall@3 / MRR）
 - [ ] ⑤ Qdrant 对比（了解 Spring AI 换 `VectorStore` 实现的方式）

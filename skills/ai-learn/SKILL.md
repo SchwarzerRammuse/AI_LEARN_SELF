@@ -33,9 +33,10 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - `/chat?message=`、`/chat/stream?message=`（SSE）
 - `/chat/multi?conversationId=&message=`、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`（ChatMemory，20 条窗口，内存仓库，重启即清）
 - `/chat/tool?message=`、`/chat/tool/stream`（@Tool，框架自动执行工具循环）
-- `/rag?question=`（切分 → bge-m3 向量化 → **PgVectorStore** 检索 top-3 → 带【来源】回答）
+- `/rag?question=&source=`（切分 → bge-m3 向量化 → **PgVectorStore** 检索 top-3，可选 `metadata.source` 过滤 → 带【来源】回答）
+- `/rag/hybrid?question=&source=`（向量召回 + 关键词召回 + RRF 融合，返回 `hits` 明细）
 
-**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**当前重点：阶段二·深化「向量库与检索（RAG-2）」**（路线见 README 八）：① 手写向量检索已完成（`labs/06-vector-search/`，跑通 + 思考题通过）；下一步 ② 索引调参 ③ 元数据过滤+混合检索（落 `spring-ai-demo` 新接口）④ 评测集 ⑤ Qdrant 对比 ⑥ 收口。之后：RAG 优化（重排 / 多格式文档）。
+**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**当前重点：阶段二·深化「向量库与检索（RAG-2）」**（路线见 README 八）：① 手写向量检索已完成；② HNSW 索引原理与调参已完成（`bench_index.py`）；③ 元数据过滤 + 混合检索已落到 `spring-ai-demo`（`/rag?source`、`/rag/hybrid`）；下一步 ④ 评测集 `labs/07-rag-eval/` ⑤ Qdrant 对比 ⑥ 收口。之后：RAG 优化（重排 / 多格式文档）。
 
 ## 3. 技术要点（速记）
 - 模型两套：chat = DeepSeek `https://api.deepseek.com` / `deepseek-chat`；embedding = 硅基流动 `https://api.siliconflow.cn/v1` / `BAAI/bge-m3`（**1024 维**，免费）。DeepSeek 无 embedding 接口。
