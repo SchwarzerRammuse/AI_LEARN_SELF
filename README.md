@@ -85,7 +85,9 @@
   - [x] ① 手写向量检索：`labs/06-vector-search/embed_query.py` 已跑通并理解原理（余弦距离 `<=>` 越小越相似、相似度 = 1 − 距离、ORDER BY 默认 ASC；参考结果 Top3 相似度 0.7484 / 0.5768 / 0.4026）
   - [x] ② 索引原理与调参：`labs/06-vector-search/bench_index.py`（HNSW 建索引 / `EXPLAIN ANALYZE` / `ef_search` 与 recall@10 实测）；参数结论与调参权衡见笔记 3.2
   - [x] ③ 元数据过滤 + 混合检索：`/rag?source=...`（`SearchRequest.filterExpression`）+ `/rag/hybrid`（关键词召回 + 向量召回 + RRF 融合），已实测
-  - [ ] ④ 评测集与指标；⑤ Qdrant 对比；⑥ 收口（详见「八、阶段二·深化」）
+  - [x] ④ 检索评测：`labs/07-rag-eval/`（14 条评测集、Hit/Recall/MRR、200/30 vs 100/20 切分对比）
+  - [x] ⑤ Qdrant 对比：`labs/08-qdrant/`（本地模式建 collection、同 14 题评测与 payload 过滤，结果与 pgvector 一致）
+  - [ ] ⑥ 收口（详见「八、阶段二·深化」）
 - [ ] 阶段二继续：RAG 优化（重排 / 多格式文档）
 
 更细的每日进度见下方「学习路线与进度」勾选项。
@@ -180,8 +182,8 @@ git push
 - [x] ① 手写一次向量检索（0.5–1 天）：不用 Spring AI，SQL 里 `1 - (embedding <=> ...::vector)` 算相似度取 TopK；对比关键词 `ILIKE`。**已跑通并答对三个思考题**（产物：`labs/06-vector-search/`）
 - [x] ② 索引原理与调参（1 天）：HNSW（`m` / `ef_construction` / `ef_search`）、IVFFlat（`lists` / `probes` 概念）；`labs/06-vector-search/bench_index.py`（`rag_bench` 5000 条随机向量）；`EXPLAIN ANALYZE`；recall@10 与延迟权衡（**已实测**：无索引 ~38ms → HNSW `ef_search=40` 1.35ms / recall 70%，`ef_search=200` 3.36ms / recall 98%）
 - [x] ③ 元数据过滤 + 混合检索（1–1.5 天）：`metadata` 过滤（`/rag?source=...`）、PG 中文全文检索限制、关键词召回、RRF 融合；**已落到 `spring-ai-demo` 的 `/rag/hybrid` 并实测**
-- [ ] ④ 检索评测（1–1.5 天）：20 条评测集（问题 → 期望来源），脚本算 recall@3 / MRR；对比 topK=3/5、切分参数 200/30 vs 100/20。产物：`labs/07-rag-eval/`
-- [ ] ⑤ 换专用向量库 Qdrant 对比（1–2 天，**要做**）：本机起 Qdrant，同一批切片建 collection，对比结果与延迟；了解 Spring AI 的 Qdrant 接入
+- [x] ④ 检索评测（1–1.5 天）：14 条评测集（7 切片 × 每片 2 题），脚本算 Hit@k / Recall@k / MRR@k；对比 topK=3/5、切分参数 200/30 vs 100/20。产物：`labs/07-rag-eval/`
+- [x] ⑤ 换专用向量库 Qdrant 对比（1–2 天）：`labs/08-qdrant/qdrant_demo.py` 本地模式建 collection，同一批 7 切片 + 14 题评测指标与 pgvector 一致；payload filter 与 Spring AI 接入说明已记录
 - [ ] ⑥ 收口（0.5 天）：能用自己的话讲清 pgvector 定位与边界、索引调参、过滤与混合检索、评测方法、何时换库
 
 ### 阶段三：生产化（第 6–8 周）

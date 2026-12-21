@@ -20,7 +20,8 @@ skills/ai-learn/SKILL.md  # 本文件
 notes/                    # YYYY-MM-DD.md 日志 + 概念专题（向量库与检索.md 为阶段二深化 RAG-2 专题）
 labs/01-hello-llm ~ 05-react-agent  # Python 手写：裸 API / 多轮 / SSE / function calling / ReAct（全部完成）
 labs/06-vector-search/    # 阶段二深化①：手写 pgvector 检索（embed_query.py 调 bge-m3 + psycopg 直查 Neon；sql/ 对照）
-labs/07-rag-eval/         # 阶段二深化④：检索评测（评测集 + recall/MRR 脚本，待填充）
+labs/07-rag-eval/         # 阶段二深化④：检索评测（14 条评测集、eval.py、eval_chunking.py、SplitChunks.java）
+labs/08-qdrant/           # 阶段二深化⑤：Qdrant 本地模式对比（qdrant_demo.py，需 qdrant-client）
 projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0 + DeepSeek(OpenAI 兼容)
   ├── controller/  ChatController, ConversationController, ToolController, RagController
   ├── config/      ChatMemoryConfig
@@ -36,7 +37,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - `/rag?question=&source=`（切分 → bge-m3 向量化 → **PgVectorStore** 检索 top-3，可选 `metadata.source` 过滤 → 带【来源】回答）
 - `/rag/hybrid?question=&source=`（向量召回 + 关键词召回 + RRF 融合，返回 `hits` 明细）
 
-**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**当前重点：阶段二·深化「向量库与检索（RAG-2）」**（路线见 README 八）：① 手写向量检索已完成；② HNSW 索引原理与调参已完成（`bench_index.py`）；③ 元数据过滤 + 混合检索已落到 `spring-ai-demo`（`/rag?source`、`/rag/hybrid`）；下一步 ④ 评测集 `labs/07-rag-eval/` ⑤ Qdrant 对比 ⑥ 收口。之后：RAG 优化（重排 / 多格式文档）。
+**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**当前重点：阶段二·深化「向量库与检索（RAG-2）」**（路线见 README 八）：① 手写向量检索、② HNSW 索引与调参、③ 元数据过滤 + 混合检索、④ 检索评测 `labs/07-rag-eval/`、⑤ Qdrant 本地模式对比 `labs/08-qdrant/` 均已完成；下一步 ⑥ 收口。之后：RAG 优化（重排 / 多格式文档）。
 
 ## 3. 技术要点（速记）
 - 模型两套：chat = DeepSeek `https://api.deepseek.com` / `deepseek-chat`；embedding = 硅基流动 `https://api.siliconflow.cn/v1` / `BAAI/bge-m3`（**1024 维**，免费）。DeepSeek 无 embedding 接口。
@@ -45,7 +46,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - 对应关系：手写 messages ↔ ChatMemory；手写 tool_calls 循环 ↔ @Tool；手写 cosine ↔ VectorStore.similaritySearch；内存 SimpleVectorStore ↔ PgVectorStore（业务代码零改动）。
 
 ## 4. 环境与启动（详见 docs/environment.md）
-- Windows + PowerShell；JDK 25 LTS（`C:\Users\laiju\tools\jdk25\jdk-25.0.2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，阿里云镜像）；Python 3.13（`labs` 用，已装 requests 与 `psycopg[binary]`）。
+- Windows + PowerShell；JDK 25 LTS（`C:\Users\laiju\tools\jdk25\jdk-25.0.2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，阿里云镜像）；Python 3.13（`labs` 用，已装 requests、`psycopg[binary]`、qdrant-client）。
 - 启动：`cd projects/spring-ai-demo` → `$env:JAVA_HOME="C:\Users\laiju\tools\jdk25\jdk-25.0.2"` → `mvn spring-boot:run`（默认 8080；临时换端口 `-Dspring-boot.run.arguments=--server.port=8081`）。
 - 验证：`curl.exe "http://localhost:8080/rag?question=RAG和微调有什么区别"`（返回 answer + sources）；`python labs/01-hello-llm/chat.py "你好"`。
 - 仓库根 `.env`（**gitignored，绝不提交/不回显明文**）：`LLM_API_KEY`、`EMBEDDING_API_KEY`、`PG_JDBC_URL`、`PG_USER`、`PG_PASSWORD`。

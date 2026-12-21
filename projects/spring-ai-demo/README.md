@@ -129,5 +129,5 @@ curl.exe "http://localhost:8080/rag/hybrid?question=Java后端转AI应用开发�
 - [x] ① 手写一次向量检索（独立实验，见 `labs/06-vector-search/`）：`1 - (embedding <=> ...::vector)` 算相似度，验证结果与 `/rag` 一致
 - [x] ② 索引与调参（独立实验：`rag_bench` 基准表 + `EXPLAIN ANALYZE` + HNSW 参数，见 `labs/06-vector-search/bench_index.py`）
 - [x] ③ **本项目改造**：`/rag` 支持按 `metadata.source` 过滤（`SearchRequest.filterExpression` + `FilterExpressionBuilder`）；新增 `/rag/hybrid`（PG 关键词召回 + 向量召回 + RRF 融合），已实测
-- [ ] ④ 检索评测（独立实验 `labs/07-rag-eval/`：20 条评测集、recall@3 / MRR）
-- [ ] ⑤ Qdrant 对比（了解 Spring AI 换 `VectorStore` 实现的方式）
+- [x] ④ 检索评测（独立实验 `labs/07-rag-eval/`：14 条评测集、Hit@k / Recall@k / MRR@k、切分对比）
+- [x] ⑤ Qdrant 对比（独立实验 `labs/08-qdrant/`：本地模式 collection、同 14 题评测与 payload 过滤；主项目未切换依赖）
