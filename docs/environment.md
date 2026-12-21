@@ -9,7 +9,7 @@
 | 系统 | Windows | PowerShell 7.6 |
 | VS Code | 1.149.1 | 用户级安装：`%LOCALAPPDATA%\Programs\Microsoft Visual Studio Code` |
 | Python | 3.13.17 | 用户级安装：`%LOCALAPPDATA%\Programs\Python\Python313\python.exe`，已 `pip install requests` |
-| JDK | 21.0.13.1 (LTS) | `C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2`，用于阶段二 Java 主项目 |
+| JDK | 25.0.2 (LTS) | `C:\Users\laiju\tools\jdk25\jdk-25.0.2`，用于阶段二 Java 主项目 |
 | Maven | 3.9.16 | `C:\Users\laiju\tools\maven\apache-maven-3.9.16`，`~/.m2/settings.xml` 已配阿里云镜像（maven.aliyun.com/repository/public） |
 | IntelliJ IDEA | 2023.2.1 | 已有 |
 | Git | 2.28.0 | 已有，远程走 SSH |
@@ -141,11 +141,11 @@ PG_PASSWORD=<Neon密码>
 
 | 组件 | 版本 | 本机路径 |
 |---|---|---|
-| JDK | 21.0.13.1 (LTS) | `C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2` |
+| JDK | 25.0.2 (LTS) | `C:\Users\laiju\tools\jdk25\jdk-25.0.2` |
 | Maven | 3.9.16 | `C:\Users\laiju\tools\maven\apache-maven-3.9.16` |
 | IntelliJ IDEA | 2023.2.1 (Ultimate) | 已有（版本偏老，见下方说明） |
 
-- 新电脑没有 JDK 时：`winget install --id EclipseAdoptium.Temurin.21.JDK`（或手动下载 Temurin 21 解压到 `C:\Users\laiju\tools\jdk21\`）；确认 `java -version` 是 21。
+- 新电脑没有 JDK 时：`winget install --id EclipseAdoptium.Temurin.25.JDK`（或手动下载 Temurin 25 解压到 `C:\Users\laiju\tools\jdk25\`）；确认 `java -version` 是 25。
 - Maven 手动解压到 `C:\Users\laiju\tools\maven\apache-maven-3.9.16`，`~/.m2/settings.xml` 配阿里云镜像：
 
 ```xml
@@ -163,8 +163,8 @@ PG_PASSWORD=<Neon密码>
 - 命令行启动（任选一个）：
   - `mvn spring-boot:run`（工作目录 `projects/spring-ai-demo`，默认 8080 端口）
   - 或 `java -jar target/spring-ai-demo-0.0.1-SNAPSHOT.jar`
-  - PowerShell 临时指定 JDK：`$env:JAVA_HOME="C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2"`
-- IDEA 说明：2023.2.1 对 Java 21 / Spring Boot 4 / Spring AI 2.x 支持不全，代码里会有大量**红色/黄色波浪线，属于 IDE 误报**，`mvn compile` 通过、服务能起就不用管。IDEA 里只给 `projects` 这一个项目指定使用 Maven 3.9.16（Settings → Build Tools → Maven → Maven home path），**不要改全局配置**，其他工作项目还要用。IDEA 里若以 `projects` 为项目根启动，工作目录是 `projects`，`application.yml` 的 `.env` 多路径导入已兼容。
+  - PowerShell 临时指定 JDK：`$env:JAVA_HOME="C:\Users\laiju\tools\jdk25\jdk-25.0.2"`
+- IDEA 说明：2023.2.1 对 Java 25 / Spring Boot 4 / Spring AI 2.x 支持不全，代码里可能有**红色/黄色波浪线**；以 `mvn compile` 通过、服务能起为准。IDEA 里只给 `projects` 这一个项目指定使用 Maven 3.9.16（Settings → Build Tools → Maven → Maven home path），**不要改全局配置**，其他工作项目还要用。IDEA 里若以 `projects` 为项目根启动，工作目录是 `projects`，`application.yml` 的 `.env` 多路径导入已兼容。
 - pom 关键依赖（Spring AI 版本由 `spring-ai-bom:2.1.0` 管理）：`spring-ai-starter-model-openai`、`spring-ai-vector-store`、`spring-ai-starter-vector-store-pgvector`、`org.postgresql:postgresql`（runtime）、`spring-boot-starter-webflux`。
 - `application.yml` 关键配置：`server.port: 8080`；`spring.datasource.url/username/password` 取 `.env` 的 `PG_*`；`spring.ai.vectorstore.pgvector` 下 `dimensions: 1024`、`index-type: HNSW`、`distance-type: COSINE_DISTANCE`、`id-type: TEXT`、`table-name: rag_documents`、`initialize-schema: true`。
 
@@ -172,7 +172,7 @@ PG_PASSWORD=<Neon密码>
 
 1. 装 Git；生成/拷贝 SSH 密钥并加到 GitHub，按第 3 节写 `~/.ssh/config`（代理端口按新电脑实际改）。
 2. `git clone git@github.com:SchwarzerRammuse/AI_LEARN_SELF.git`（或 `git pull` 到本地目录）。
-3. 装 JDK 21 + Maven 3.9.16 + 配阿里云镜像（第 5 节）；装 Python 3.13 + `pip install requests`（第 2 节）；VS Code 可选（第 1 节）。
+3. 装 JDK 25 + Maven 3.9.16 + 配阿里云镜像（第 5 节）；装 Python 3.13 + `pip install requests`（第 2 节）；VS Code 可选（第 1 节）。
 4. 在仓库根建 `.env`：填 `LLM_API_KEY`、`EMBEDDING_API_KEY`、`PG_JDBC_URL`、`PG_USER`、`PG_PASSWORD`（第 4 节；可直接从旧电脑拷）。
 5. 验证 Python：`python .\labs\01-hello-llm\chat.py "你好"`，能打印回答和 token 用量。
 6. 验证 Java：`cd projects\spring-ai-demo` → `mvn -q compile` → `mvn spring-boot:run`，看到 `Started SpringAiDemoApplication`。

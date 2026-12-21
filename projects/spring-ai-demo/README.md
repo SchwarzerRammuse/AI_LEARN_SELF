@@ -4,7 +4,7 @@ Spring AI 入门骨架：把 `labs/` 里手写的「调 API / 流式输出」用
 
 - Spring Boot **4.2.0**
 - Spring AI **2.1.0**（`spring-ai-starter-model-openai`，DeepSeek 走 OpenAI 兼容协议）
-- JDK 21，Maven 3.9（阿里云镜像）
+- JDK 25 LTS，Maven 3.9（阿里云镜像）
 
 ## 目录
 

@@ -145,7 +145,7 @@ git push
 
 - Windows，PowerShell；VS Code 1.149.1（用户级安装；已装扩展：Python、Debugpy、Python Envs、Pylance、Markdown Preview Enhanced。完整清单与新电脑部署步骤见 `docs/environment.md`）。
 - **Python**：`C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe`（3.13.17，已装 `requests`）；VS Code 解释器已在 `.vscode/settings.json` 指到它。
-- **JDK 21**（`C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，`~/.m2/settings.xml` 配了阿里云镜像）；IntelliJ IDEA 2023.2.1。
+- **JDK 25 LTS**（本机安装于 `C:\Users\laiju\tools\jdk25\jdk-25.0.2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，`~/.m2/settings.xml` 配了阿里云镜像）；IntelliJ IDEA 2023.2.1。
 - 主项目 `projects/spring-ai-demo`：Spring Boot 4.2.0 + Spring AI 2.1.0，`mvn spring-boot:run` 启动，8080 端口，`/chat`（非流式）、`/chat/stream`（SSE）、`/chat/multi`（多轮对话，带 `conversationId`）、`/chat/multi/stream`、`DELETE /chat/multi/{conversationId}`（清空会话记忆）、`/chat/tool` 与 `/chat/tool/stream`（`@Tool` 工具调用：天气、计算器）、`/rag`（RAG 问答，返回 answer + sources）。
 - **两套模型**：chat 走 DeepSeek（`.env` 的 `LLM_API_KEY`），embedding 走硅基流动免费 `BAAI/bge-m3`（`.env` 的 `EMBEDDING_API_KEY`，OpenAI 兼容，base-url `https://api.siliconflow.cn/v1`，1024 维）。DeepSeek 没有 embedding 接口。
 - **向量库**：Neon 云端 PostgreSQL + pgvector（新加坡区免费档，免信用卡、5 分钟无请求自动休眠不计费）。连接信息在 `.env` 的 `PG_JDBC_URL` / `PG_USER` / `PG_PASSWORD`（JDBC 格式 `jdbc:postgresql://...?sslmode=require`，**不能**直接用 Neon 控制台的 `postgresql://` 串，且要删掉 `channel_binding=require`）。第一次 `/rag` 会触发懒加载：切分 3 篇知识库 → bge-m3 向量化 → 写入表 `rag_documents`；数据持久化在云端，重启服务不丢。本机不需要装 Docker / PostgreSQL / WSL。

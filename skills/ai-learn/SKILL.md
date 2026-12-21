@@ -45,8 +45,8 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - 对应关系：手写 messages ↔ ChatMemory；手写 tool_calls 循环 ↔ @Tool；手写 cosine ↔ VectorStore.similaritySearch；内存 SimpleVectorStore ↔ PgVectorStore（业务代码零改动）。
 
 ## 4. 环境与启动（详见 docs/environment.md）
-- Windows + PowerShell；JDK 21（`C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，阿里云镜像）；Python 3.13（`labs` 用，已装 requests 与 `psycopg[binary]`）。
-- 启动：`cd projects/spring-ai-demo` → `$env:JAVA_HOME="C:\Users\laiju\tools\jdk21\jdk-21.0.13.1+2"` → `mvn spring-boot:run`（默认 8080；临时换端口 `-Dspring-boot.run.arguments=--server.port=8081`）。
+- Windows + PowerShell；JDK 25 LTS（`C:\Users\laiju\tools\jdk25\jdk-25.0.2`）；Maven 3.9.16（`C:\Users\laiju\tools\maven\apache-maven-3.9.16`，阿里云镜像）；Python 3.13（`labs` 用，已装 requests 与 `psycopg[binary]`）。
+- 启动：`cd projects/spring-ai-demo` → `$env:JAVA_HOME="C:\Users\laiju\tools\jdk25\jdk-25.0.2"` → `mvn spring-boot:run`（默认 8080；临时换端口 `-Dspring-boot.run.arguments=--server.port=8081`）。
 - 验证：`curl.exe "http://localhost:8080/rag?question=RAG和微调有什么区别"`（返回 answer + sources）；`python labs/01-hello-llm/chat.py "你好"`。
 - 仓库根 `.env`（**gitignored，绝不提交/不回显明文**）：`LLM_API_KEY`、`EMBEDDING_API_KEY`、`PG_JDBC_URL`、`PG_USER`、`PG_PASSWORD`。
   - `PG_JDBC_URL` 必须是 `jdbc:postgresql://host:5432/neondb?sslmode=require`，**不能**直接用 Neon 的 `postgresql://` 串，要删 `channel_binding=require`（pgjdbc 不认）。
@@ -56,7 +56,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 ## 5. 约定（必须遵守）
 1. 只有 `master` 分支；**每次改动立刻 `git add -A && git commit -m "简短说明" && git push`**。
 2. 不在任何会被提交的文件里写 key / 密码 / 连接串明文；`.env`、`.vscode/`、`.idea/`、`target/` 都在 `.gitignore`。
-3. IDEA 只给 `projects` 这一个项目指定 Maven 3.9.16，**不动全局配置**；IDEA 2023.2 对 Java 21/Boot 4 的波浪线是误报，以 `mvn compile` 为准。
+3. IDEA 只给 `projects` 这一个项目指定 Maven 3.9.16，**不动全局配置**；IDEA 2023.2 对 Java 25/Boot 4 的支持有限，以 `mvn compile` 为准。
 4. 笔记放 `notes/YYYY-MM-DD.md`（模板 `notes/TEMPLATE.md`）；概念沉淀同步更新笔记。
 5. 改完代码要实测：`mvn -q compile` + 起临时服务（8081）curl 验证 + 停止服务，再提交。
 
