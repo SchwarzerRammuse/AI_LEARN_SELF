@@ -21,7 +21,7 @@ notes/                    # YYYY-MM-DD.md 日志 + 概念专题（向量库与�
 labs/01-hello-llm ~ 05-react-agent  # Python 手写：裸 API / 多轮 / SSE / function calling / ReAct（全部完成）
 labs/06-vector-search/    # 阶段二深化①：手写 pgvector 检索（embed_query.py 调 bge-m3 + psycopg 直查 Neon；sql/ 对照）
 labs/07-rag-eval/         # 阶段二深化④：检索评测（14 条评测集、eval.py、eval_chunking.py、SplitChunks.java）
-labs/08-qdrant/           # 阶段二深化⑤：Qdrant 本地模式对比（qdrant_demo.py，需 qdrant-client）
+labs/08-qdrant/           # 阶段二深化⑤：Qdrant 对比（qdrant_demo.py，支持 --mode local 内存 / --mode server 本机服务端）
 projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0 + DeepSeek(OpenAI 兼容)
   ├── controller/  ChatController, ConversationController, ToolController, RagController
   ├── config/      ChatMemoryConfig
@@ -37,7 +37,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - `/rag?question=&source=`（切分 → bge-m3 向量化 → **PgVectorStore** 检索 top-3，可选 `metadata.source` 过滤 → 带【来源】回答）
 - `/rag/hybrid?question=&source=`（向量召回 + 关键词召回 + RRF 融合，返回 `hits` 明细）
 
-**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**当前重点：阶段二·深化「向量库与检索（RAG-2）」**（路线见 README 八）：① 手写向量检索、② HNSW 索引与调参、③ 元数据过滤 + 混合检索、④ 检索评测 `labs/07-rag-eval/`、⑤ Qdrant 本地模式对比 `labs/08-qdrant/` 均已完成；下一步 ⑥ 收口。之后：RAG 优化（重排 / 多格式文档）。
+**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**当前重点：阶段二·深化「向量库与检索（RAG-2）」**（路线见 README 八）：① 手写向量检索、② HNSW 索引与调参、③ 元数据过滤 + 混合检索、④ 检索评测 `labs/07-rag-eval/`、⑤ Qdrant 对比 `labs/08-qdrant/`（内存 + 真实 Windows 服务端）均已完成；下一步 ⑥ 收口。之后：RAG 优化（重排 / 多格式文档）。
 
 ## 3. 技术要点（速记）
 - 模型两套：chat = DeepSeek `https://api.deepseek.com` / `deepseek-chat`；embedding = 硅基流动 `https://api.siliconflow.cn/v1` / `BAAI/bge-m3`（**1024 维**，免费）。DeepSeek 无 embedding 接口。
@@ -52,6 +52,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - 仓库根 `.env`（**gitignored，绝不提交/不回显明文**）：`LLM_API_KEY`、`EMBEDDING_API_KEY`、`PG_JDBC_URL`、`PG_USER`、`PG_PASSWORD`。
   - `PG_JDBC_URL` 必须是 `jdbc:postgresql://host:5432/neondb?sslmode=require`，**不能**直接用 Neon 的 `postgresql://` 串，要删 `channel_binding=require`（pgjdbc 不认）。
 - 本机不需要 Docker / PostgreSQL / WSL（曾尝试装 WSL 失败：`wsl --install` 403，已放弃走云端库）。
+- Qdrant 服务端（可选，Qdrant 对比实验用）：`C:\Users\laiju\tools\qdrant\qdrant.exe`（v1.20.4，无 Docker 直接用 Windows 二进制）；要从 `C:\Users\laiju\tools\qdrant` 目录启动，数据落同目录 `storage`；HTTP 6333 / gRPC 6334，健康检查 `http://127.0.0.1:6333/healthz`；停止用 `Get-Process qdrant | Stop-Process`。脚本 `labs/08-qdrant/qdrant_demo.py --mode server` 连接；默认 `--mode local` 走内存模式不依赖服务端。
 - 网络：git 走 SSH `git@github.com:SchwarzerRammuse/AI_LEARN_SELF.git`（`~/.ssh/config` 走 ssh.github.com:443 + 代理 127.0.0.1:7897）；推送报 `kex_exchange_identification` 重试即可。
 
 ## 5. 约定（必须遵守）

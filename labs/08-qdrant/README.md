@@ -16,15 +16,36 @@
 
 ## 环境说明
 
-- 本机没有 Docker / WSL，所以实验用 `qdrant-client` 的**本地内存模式**（`QdrantClient(location=":memory:")`），不需要起服务端。
-- 本地模式是进程内 Rust 实现，API 和真实 Qdrant 一致；但不能拿它的延迟和 Neon 跨公网 pgvector 查询延迟直接比较。
-- 安装：`python -m pip install qdrant-client`（本次实测版本 1.20.1，已装到系统 Python 3.13）。
+- 本机没有 Docker / WSL，Qdrant 用官方 Windows 二进制直接启动（v1.20.4）：
+  - 程序：`C:\Users\laiju\tools\qdrant\qdrant.exe`
+  - 存储：`C:\Users\laiju\tools\qdrant\storage`（由工作目录下默认 `./storage` 生成）
+  - 端口：HTTP `6333`、gRPC `6334`；健康检查 `http://127.0.0.1:6333/healthz`
+- Python 侧装 `qdrant-client`（实测 1.20.1，在系统 Python 3.13）。
+- 脚本支持两种模式：
+  - `--mode local`（默认）：`QdrantClient(location=":memory:")`，进程内内存模式，适合不想起服务、快速验证 API；
+  - `--mode server`：`QdrantClient(url="http://127.0.0.1:6333")`，连真实 Qdrant 服务端，数据持久化到服务端 storage。
+- 两种模式都是进程内/localhost 计算，服务端模式延迟是 localhost HTTP 往返；都不能拿延迟和 Neon 跨公网 pgvector 查询直接比较。
+
+### 启动 / 停止 Qdrant 服务端
+
+```powershell
+cd C:\Users\laiju\tools\qdrant
+.\qdrant.exe
+```
+
+- 前台运行会打印日志；想后台启动可以用 `Start-Process`，并重定向 stdout/stderr 到日志文件。
+- 停止：前台 `Ctrl+C`，后台用 `Get-Process qdrant | Stop-Process`。
+- 注意要从 `C:\Users\laiju\tools\qdrant` 目录启动，默认的 `storage`、`snapshots` 目录相对工作目录生成；换目录启动会生成到别处。
 
 ## 运行
 
 ```powershell
 cd C:\Users\laiju\Desktop\AI_LEARN
+# 内存模式
 & "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs\08-qdrant\qdrant_demo.py --topk 3,5
+
+# 真实服务端模式（先按上面启动 qdrant.exe）
+& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs\08-qdrant\qdrant_demo.py --mode server --url http://127.0.0.1:6333 --topk 3,5
 ```
 
 脚本流程：
@@ -37,7 +58,7 @@ cd C:\Users\laiju\Desktop\AI_LEARN
 
 ## 实测结果（2026-12-21）
 
-| 指标 | Qdrant（7 个 point，local 模式） | pgvector（200/30，同批次重新向量化） |
+| 指标 | Qdrant（7 个 point，local / server 模式） | pgvector（200/30，同批次重新向量化） |
 |---|---:|---:|
 | Hit@3 | 85.7% | 85.7% |
 | Recall@3 | 85.7% | 85.7% |
@@ -46,16 +67,19 @@ cd C:\Users\laiju\Desktop\AI_LEARN
 | Recall@5 | 100.0% | 100.0% |
 | MRR@5 | 0.821 | 0.821 |
 
-- 逐题 Top-K 结果与 pgvector 临时表同口径实验一致（Q03/Q04/Q07 排第 2，Q12 排第 4）。
+- local 内存模式和 server 服务端模式跑同一份 14 题，Hit/Recall/MRR 完全一致；逐题 Top-K 结果也与 pgvector 临时表同口径实验一致（Q03/Q04/Q07 排第 2，Q12 排第 4）。
+- 服务端模式的过滤分数与内存模式有 0.001 左右的浮点差异（如 0.776 vs 0.775），排序和指标不变。
 - 说明：同样余弦距离 + 同样向量 + 同样少量数据，换库不会改变排序；差异主要在 API、部署运维、过滤/混合能力上，不在「余弦相似度数学本身」。
-- 本地模式单次 `query_points` 平均约 2.7 ms（进程内计算，不含网络），只作记录，不能和 Neon 查询延迟直接对比。
+- 延迟记录：local 模式单次 `query_points` 平均约 2.7 ms（进程内）；server 模式约 16.8–32.8 ms（两次实测，含 localhost HTTP 往返，有波动）。两者都不含公网因素，不能和 Neon 查询延迟直接对比。
+- 持久化验证：server 模式写入 7 个 point 后，强制停止再重启 `qdrant.exe`，`collection=rag_documents` 的 `points_count` 仍为 7；说明数据已落盘到 `storage`，不是内存态。
+- 注意：`qdrant_demo.py --mode server` 每次会先删掉同名 collection 再重建并写入 7 个 point，方便重复实验；真实业务不要这样重建已有 collection。
 
 ### payload 过滤实测
 
 问题：`Java后端转AI应用开发，成都这边优先补什么`
 
 - `source=chengdu-ai-job.md`：
-  - `chengdu-ai-job.md-0` score=0.775
+  - `chengdu-ai-job.md-0` score=0.776（server 模式）
   - `chengdu-ai-job.md-1` score=0.567
 - `source=rag.md`：
   - `rag.md-2` score=0.441
@@ -72,9 +96,9 @@ cd C:\Users\laiju\Desktop\AI_LEARN
   - `application.yml`：向量库连接地址/端口/collection 配置
   - 启动一个 Qdrant 服务端（Docker 或 Qdrant Cloud）
 - 词法过滤表达式仍然通过 `SearchRequest.filterExpression` / `FilterExpressionBuilder` 传入，由 `QdrantVectorStore` 翻译成 payload filter。
-- 本次只做了本地 Python 对比实验，没有改主项目依赖和配置。
+- 本次做了 Python 内存模式 + Windows 真实服务端模式对比实验，没有改主项目依赖和配置（主项目仍走 pgvector）。
 
 ## 注意
 
-- 本地模式适合验证 API 和结果一致性，不适合生产；生产用 Qdrant 服务端/Docker/Qdrant Cloud。
+- 内存模式适合验证 API 和结果一致性，不适合生产；生产用 Qdrant 服务端/Docker/Qdrant Cloud。本机已装真实 Qdrant 服务端，可直接用 `--mode server` 实验。
 - Qdrant 也支持稀疏向量/混合检索（Query API 里可以 RRFRanker），我们 ③ 里手写的「关键词召回 + RRF」仍属于应用层；实际选型时要区分「数据库内置混合能力」和「应用层自己融合」。

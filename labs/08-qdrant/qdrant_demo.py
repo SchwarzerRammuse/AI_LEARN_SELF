@@ -1,8 +1,10 @@
 """阶段二深化 ⑤：Qdrant 本地模式对比实验（同一批 7 个切片 + 14 题评测集）。
 
 做什么：
-  1) 用 Qdrant Python 客户端本地内存模式（不需要 Docker / 服务端）建 collection；
-  2) 把与 pgvector 相同的 200/30 七个切片用 bge-m3 向量化，写成 7 个 point：
+  1) 建 Qdrant 客户端：支持两种模式
+       --mode local  ：QdrantClient(location=":memory:")，不用服务端（进程结束数据消失）
+       --mode server ：连接本地启动的 Qdrant 服务端（默认 http://127.0.0.1:6333，数据持久化到服务端 storage）
+  2) 建 collection（同名 rag_documents），把与 pgvector 相同的 200/30 七个切片用 bge-m3 向量化，写成 7 个 point：
        point.id      = 0..6（Qdrant 的 point id 只能是整数或 UUID）
        point.vector  = 1024 维向量
        point.payload = {slice_id, source, content}
@@ -12,12 +14,13 @@
 
 运行：
     python labs/08-qdrant/qdrant_demo.py
+    python labs/08-qdrant/qdrant_demo.py --mode server --url http://127.0.0.1:6333
     python labs/08-qdrant/qdrant_demo.py --topk 3,5
 
 说明：
-  - 本地模式（location=":memory:"）的延迟是进程内计算，和 Neon 跨公网 pgvector 查询的延迟不可直接比较；
-    本实验重点看两种向量库在相同向量、相同问题下的检索结果是否一致，以及 API 概念怎么对应。
-  - 生产环境一般用 Qdrant 服务端（Docker / Qdrant Cloud）或托管服务，本地模式只适合实验。
+  - local 模式延迟是进程内计算；server 模式是 localhost HTTP 往返；两者都不能和 Neon 跨公网 pgvector 查询延迟直接比较。
+  - 本实验重点看两种向量库在相同向量、相同问题下的检索结果是否一致，以及 API 概念怎么对应。
+  - server 模式需要先启动 Qdrant 服务端（Windows 可用官方 qdrant.exe 二进制，见 README）。
 """
 
 from __future__ import annotations
@@ -41,9 +44,17 @@ import eval as base  # noqa: E402  复用 07 的 .env 读取 / embed / to_pg_vec
 COLLECTION = "rag_documents"
 
 
-def build_client(chunks: list[dict]) -> tuple[QdrantClient, float]:
+def build_client(chunks: list[dict], mode: str, url: str) -> tuple[QdrantClient, float]:
     """建 collection 并写入 7 个切片，返回 (client, 写入耗时秒)。"""
-    client = QdrantClient(location=":memory:")
+    if mode == "server":
+        client = QdrantClient(url=url, timeout=30)
+    else:
+        client = QdrantClient(location=":memory:")
+
+    # 重复运行时先删掉旧 collection，避免 create_collection 冲突
+    if client.collection_exists(COLLECTION):
+        client.delete_collection(COLLECTION)
+
     client.create_collection(
         collection_name=COLLECTION,
         vectors_config=models.VectorParams(size=1024, distance=models.Distance.COSINE),
@@ -120,7 +131,7 @@ def evaluate(client: QdrantClient, questions: list[dict], ks: list[int]):
     return per_q, latencies
 
 
-def print_report(per_q, latencies, ks) -> None:
+def print_report(per_q, latencies, ks, mode: str) -> None:
     print(f"\n================ Qdrant 每题明细（Top{max(ks)}） ================")
     for qid, question, expected, points, metrics in per_q:
         top_str = ", ".join(
@@ -142,8 +153,12 @@ def print_report(per_q, latencies, ks) -> None:
         avg_rec = sum(m[4][k][1] for m in per_q) / n
         avg_mrr = sum(m[4][k][2] for m in per_q) / n
         print(f"  {k:>2} | {avg_hit:>6.1%} | {avg_rec:>7.1%} | {avg_mrr:>5.3f}")
-    print(f"\n  本地模式单次 query_points 平均耗时：{statistics.mean(latencies) * 1000:.2f} ms"
-          "（进程内计算，不含网络，不能和 Neon 直接比）")
+    if mode == "server":
+        hint = "localhost HTTP 往返（不含公网）"
+    else:
+        hint = "进程内计算，不含网络"
+    print(f"\n  单次 query_points 平均耗时：{statistics.mean(latencies) * 1000:.2f} ms"
+          f"（{mode} 模式，{hint}）")
 
 
 def demo_filter(client: QdrantClient) -> None:
@@ -160,8 +175,11 @@ def demo_filter(client: QdrantClient) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Qdrant 本地模式 RAG 检索实验")
+    parser = argparse.ArgumentParser(description="Qdrant RAG 检索实验")
     parser.add_argument("--topk", default="3,5", help="要对比的 k，用逗号分隔，默认 3,5")
+    parser.add_argument("--mode", choices=("local", "server"), default="local",
+                        help="local=内存模式（默认）；server=连接本地 Qdrant 服务端")
+    parser.add_argument("--url", default="http://127.0.0.1:6333", help="--mode server 时的 Qdrant HTTP 地址")
     args = parser.parse_args()
 
     ks = sorted({int(x.strip()) for x in args.topk.split(",") if x.strip()})
@@ -172,14 +190,17 @@ def main() -> None:
     chunks = json.loads((EVAL_DIR / "chunks_200_30.json").read_text(encoding="utf-8"))
     questions = json.loads((EVAL_DIR / "eval-set.json").read_text(encoding="utf-8"))
 
-    print(f"读取切片：{len(chunks)} 个（200/30）；评测题：{len(questions)} 条")
-    client, write_seconds = build_client(chunks)
+    print(f"读取切片：{len(chunks)} 个（200/30）；评测题：{len(questions)} 条；模式：{args.mode}")
+    client, write_seconds = build_client(chunks, args.mode, args.url)
     print(f"Qdrant collection={COLLECTION} 写入完成：{len(chunks)} points，"
-          f"upsert 耗时 {write_seconds * 1000:.2f} ms（local 模式）")
+          f"upsert 耗时 {write_seconds * 1000:.2f} ms（{args.mode} 模式）")
 
     per_q, latencies = evaluate(client, questions, ks)
-    print_report(per_q, latencies, ks)
+    print_report(per_q, latencies, ks, args.mode)
     demo_filter(client)
+    count = client.count(collection_name=COLLECTION).count
+    print(f"\ncollection 当前 point 数：{count}"
+          + ("（已持久化在 Qdrant 服务端 storage）" if args.mode == "server" else "（内存模式，进程结束即消失）"))
 
 
 if __name__ == "__main__":

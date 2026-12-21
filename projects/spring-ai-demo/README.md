@@ -130,4 +130,4 @@ curl.exe "http://localhost:8080/rag/hybrid?question=Java后端转AI应用开发�
 - [x] ② 索引与调参（独立实验：`rag_bench` 基准表 + `EXPLAIN ANALYZE` + HNSW 参数，见 `labs/06-vector-search/bench_index.py`）
 - [x] ③ **本项目改造**：`/rag` 支持按 `metadata.source` 过滤（`SearchRequest.filterExpression` + `FilterExpressionBuilder`）；新增 `/rag/hybrid`（PG 关键词召回 + 向量召回 + RRF 融合），已实测
 - [x] ④ 检索评测（独立实验 `labs/07-rag-eval/`：14 条评测集、Hit@k / Recall@k / MRR@k、切分对比）
-- [x] ⑤ Qdrant 对比（独立实验 `labs/08-qdrant/`：本地模式 collection、同 14 题评测与 payload 过滤；主项目未切换依赖）
+- [x] ⑤ Qdrant 对比（独立实验 `labs/08-qdrant/`：内存模式 + 本机 Qdrant Windows 服务端、同 14 题评测与 payload 过滤；主项目未切换依赖）
