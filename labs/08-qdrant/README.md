@@ -2,6 +2,18 @@
 
 阶段二·深化（RAG-2）第 ⑤ 步。目标：同一批 7 个切片、同一个 `bge-m3` embedding、同一份 14 题评测集，对比 Qdrant 和 pgvector 的检索结果与 API 用法。
 
+## 学习流程（建议按顺序复盘）
+
+> 完整讲解与自测题见 `notes/向量库与检索.md` 第六节 6.1–6.9；这里只列操作顺序。
+
+1. **定位与环境**：启动 `qdrant.exe`，访问 `/healthz`、`/collections`，分清 local 内存模式和 server 服务端模式（见「环境说明」）。
+2. **数据模型**：看 collection 配置和一条 point 的 payload，理解 collection / point / vector / payload（见「概念对照」）。
+3. **基本操作**：对照 `qdrant_demo.py` 的 `build_client()` 看建 collection、upsert；用 `count` / `scroll` 查数据。
+4. **向量检索**：运行 `qdrant_demo.py --mode server`，看 14 题 Hit/Recall/MRR 与 pgvector 对齐结果（见「运行」「实测结果」）。
+5. **Payload 过滤与索引**：看 `demo_filter()` 与「payload 过滤实测」；理解 `Filter` / `FieldCondition`，练习给 `source` 建 payload index。
+6. **HNSW 与调参**：看 collection 的 `hnsw_config`（`m` / `ef_construct` / `full_scan_threshold`），理解小数据为什么走全量扫描。
+7. **持久化、Spring AI 接入与选型**：重启服务验证 `points_count` 仍为 7；看「Spring AI 接入 Qdrant」和选型说明。
+
 ## 概念对照（pgvector ↔ Qdrant）
 
 | PostgreSQL + pgvector | Qdrant |

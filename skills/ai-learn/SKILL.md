@@ -21,7 +21,7 @@ notes/                    # YYYY-MM-DD.md 日志 + 概念专题（向量库与�
 labs/01-hello-llm ~ 05-react-agent  # Python 手写：裸 API / 多轮 / SSE / function calling / ReAct（全部完成）
 labs/06-vector-search/    # 阶段二深化①：手写 pgvector 检索（embed_query.py 调 bge-m3 + psycopg 直查 Neon；sql/ 对照）
 labs/07-rag-eval/         # 阶段二深化④：检索评测（14 条评测集、eval.py、eval_chunking.py、SplitChunks.java）
-labs/08-qdrant/           # 阶段二深化⑤：Qdrant 对比（qdrant_demo.py，支持 --mode local 内存 / --mode server 本机服务端）
+labs/08-qdrant/           # 阶段二深化⑤：Qdrant 对比与学习流程（qdrant_demo.py 支持 --mode local / --mode server；流程见 notes 6.1–6.9）
 projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0 + DeepSeek(OpenAI 兼容)
   ├── controller/  ChatController, ConversationController, ToolController, RagController
   ├── config/      ChatMemoryConfig
@@ -37,7 +37,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - `/rag?question=&source=`（切分 → bge-m3 向量化 → **PgVectorStore** 检索 top-3，可选 `metadata.source` 过滤 → 带【来源】回答）
 - `/rag/hybrid?question=&source=`（向量召回 + 关键词召回 + RRF 融合，返回 `hits` 明细）
 
-**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**当前重点：阶段二·深化「向量库与检索（RAG-2）」**（路线见 README 八）：① 手写向量检索、② HNSW 索引与调参、③ 元数据过滤 + 混合检索、④ 检索评测 `labs/07-rag-eval/`、⑤ Qdrant 对比 `labs/08-qdrant/`（内存 + 真实 Windows 服务端）均已完成；下一步 ⑥ 收口。之后：RAG 优化（重排 / 多格式文档）。
+**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**当前重点：阶段二·深化「向量库与检索（RAG-2）」**（路线见 README 八）：① 手写向量检索、② HNSW 索引与调参、③ 元数据过滤 + 混合检索、④ 检索评测 `labs/07-rag-eval/`、⑤ Qdrant 对比 `labs/08-qdrant/`（内存 + 真实 Windows 服务端；学习流程见 `notes/向量库与检索.md` 6.1–6.9）均已完成；下一步 ⑥ 收口。之后：RAG 优化（重排 / 多格式文档）。
 
 ## 3. 技术要点（速记）
 - 模型两套：chat = DeepSeek `https://api.deepseek.com` / `deepseek-chat`；embedding = 硅基流动 `https://api.siliconflow.cn/v1` / `BAAI/bge-m3`（**1024 维**，免费）。DeepSeek 无 embedding 接口。
