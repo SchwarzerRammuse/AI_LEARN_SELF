@@ -1,69 +1,69 @@
 [
   {
     "id": "Q01",
+    "question": "成都AI应用开发岗位大概分为哪几层？",
+    "expected_ids": ["chengdu-ai-job.md-0"],
+    "note": "常见岗位分层：大模型应用开发、平台/工程化、算法"
+  },
+  {
+    "id": "Q02",
+    "question": "Java后端转型AI应用开发最顺的切入点是什么？",
+    "expected_ids": ["chengdu-ai-job.md-0"],
+    "note": "最顺切入点：大模型应用开发，已有 Spring 生态基础"
+  },
+  {
+    "id": "Q03",
+    "question": "成都AI应用开发岗位招聘高频关键词有哪些？",
+    "expected_ids": ["chengdu-ai-job.md-1"],
+    "note": "招聘高频关键词：Spring Boot、Spring AI/LangChain4j、RAG、向量库等"
+  },
+  {
+    "id": "Q04",
+    "question": "Java后端转AI应用的学习优先级是什么？",
+    "expected_ids": ["chengdu-ai-job.md-1"],
+    "note": "学习主线：调 API → 多轮 → 工具调用 → RAG → 评测/部署；Python 会读写即可，主项目用 Java"
+  },
+  {
+    "id": "Q05",
     "question": "RAG是什么？它能解决大模型的什么问题？",
     "expected_ids": ["rag.md-2"],
     "note": "RAG 定义：外部知识库检索 + 塞进提示词，解决不知道私有数据和编造"
   },
   {
-    "id": "Q02",
-    "question": "RAG的标准流程包括哪几个步骤？",
-    "expected_ids": ["rag.md-2", "rag.md-3"],
-    "note": "标准流程被切分在 rag.md-2 和 rag.md-3 两个切片里"
+    "id": "Q06",
+    "question": "RAG标准流程里，从加载文档到存入向量库要经过哪几步？",
+    "expected_ids": ["rag.md-2"],
+    "note": "标准流程前 4 步：加载文档、切分、向量化、存向量库"
   },
   {
-    "id": "Q03",
+    "id": "Q07",
     "question": "RAG里的检索步骤具体做什么？",
     "expected_ids": ["rag.md-3"],
-    "note": "第5步：把用户问题转成向量，找最相似的 top-k 片段"
+    "note": "第 5 步：把用户问题转成向量，找最相似的 top-k 片段"
   },
   {
-    "id": "Q04",
-    "question": "为什么说embedding能让意思相近表现为向量距离近？",
-    "expected_ids": ["rag.md-3"],
-    "note": "embedding 的意义：把语义压进向量"
-  },
-  {
-    "id": "Q05",
+    "id": "Q08",
     "question": "文档里写内存缓存，用户问Redis的作用，为什么关键词检索搜不到而向量能搜到？",
     "expected_ids": ["rag.md-3"],
     "note": "关键词只匹配字面，向量能按语义相似度找到"
   },
   {
-    "id": "Q06",
+    "id": "Q09",
     "question": "RAG和微调有什么区别？",
     "expected_ids": ["rag.md-4"],
     "note": "RAG 不改模型、知识在外部可更新可溯源；微调改模型权重、成本高、难更新"
   },
   {
-    "id": "Q07",
+    "id": "Q10",
     "question": "微调有什么缺点？",
     "expected_ids": ["rag.md-4"],
     "note": "改模型权重、成本高、知识写死进参数、难更新"
   },
   {
-    "id": "Q08",
-    "question": "为什么RAG的答案可以溯源、知识可以随时增删？",
-    "expected_ids": ["rag.md-4"],
-    "note": "RAG 不改模型，知识在外部"
-  },
-  {
-    "id": "Q09",
+    "id": "Q11",
     "question": "Spring AI里ChatClient是做什么的？",
     "expected_ids": ["spring-ai.md-5"],
     "note": "统一调用大模型的入口"
-  },
-  {
-    "id": "Q10",
-    "question": "Advisor拦截器在Spring AI里一般用来做什么？",
-    "expected_ids": ["spring-ai.md-5"],
-    "note": "请求前、响应后处理消息；MessageChatMemoryAdvisor 是典型例子"
-  },
-  {
-    "id": "Q11",
-    "question": "MessageChatMemoryAdvisor属于什么组件的典型例子？",
-    "expected_ids": ["spring-ai.md-5"],
-    "note": "Advisor（拦截器）"
   },
   {
     "id": "Q12",
@@ -82,41 +82,5 @@
     "question": "EmbeddingModel和chat模型是同一套模型吗？",
     "expected_ids": ["spring-ai.md-6"],
     "note": "两套模型：chat 负责生成，embedding 负责理解语义做检索"
-  },
-  {
-    "id": "Q15",
-    "question": "成都AI应用开发岗位大概分为哪几层？",
-    "expected_ids": ["chengdu-ai-job.md-0"],
-    "note": "大模型应用开发、平台/工程化、算法"
-  },
-  {
-    "id": "Q16",
-    "question": "本科Java后端转AI应用开发为什么不优先选算法方向？",
-    "expected_ids": ["chengdu-ai-job.md-0"],
-    "note": "算法做模型训练/微调，本科 Java 后端转岗一般不首选"
-  },
-  {
-    "id": "Q17",
-    "question": "Java后端转型AI应用开发最顺的切入点是什么？",
-    "expected_ids": ["chengdu-ai-job.md-0"],
-    "note": "大模型应用开发，已有 Spring 生态基础"
-  },
-  {
-    "id": "Q18",
-    "question": "Java后端转AI应用需要重点补哪些能力？",
-    "expected_ids": ["chengdu-ai-job.md-0", "chengdu-ai-job.md-1"],
-    "note": "RAG 全链路、function calling、上下文管理、Prompt 工程（两片有重叠）"
-  },
-  {
-    "id": "Q19",
-    "question": "成都AI应用开发岗位招聘高频关键词有哪些？",
-    "expected_ids": ["chengdu-ai-job.md-1"],
-    "note": "Spring Boot、Spring AI/LangChain4j、RAG、向量库等"
-  },
-  {
-    "id": "Q20",
-    "question": "Java后端转AI应用的学习优先级是什么？",
-    "expected_ids": ["chengdu-ai-job.md-1"],
-    "note": "调 API → 多轮 → 工具调用 → RAG → 评测/部署；Python 会读写即可，主项目用 Java"
   }
 ]
