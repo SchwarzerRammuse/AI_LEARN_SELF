@@ -69,6 +69,7 @@ public class RagService {
 
     private final VectorStore vectorStore;
     private final ChatClient chatClient;
+    /** 切分器 Bean（参数在 application.yml 的 app.rag.chunk-size / chunk-overlap，由 RagConfig 创建） */
     private final TokenTextSplitter splitter;
     private final JdbcTemplate jdbcTemplate;
 
@@ -77,15 +78,15 @@ public class RagService {
     private volatile String loadError;
     private volatile int chunkCount = 0;
 
-    public RagService(VectorStore vectorStore, ChatClient.Builder builder, JdbcTemplate jdbcTemplate) {
+    public RagService(VectorStore vectorStore,
+                      ChatClient.Builder builder,
+                      JdbcTemplate jdbcTemplate,
+                      TokenTextSplitter splitter) {
         this.vectorStore = vectorStore;
         this.jdbcTemplate = jdbcTemplate;
+        this.splitter = splitter;
         this.chatClient = builder
                 .defaultSystem("你是一个只依据给定资料回答的助手。只能使用【资料】里的内容回答；资料没有的信息要明确说不知道，不要编造。回答要简洁，并在末尾用【来源：文件名】标注依据。")
-                .build();
-        this.splitter = TokenTextSplitter.builder()
-                .withChunkSize(200)
-                .withChunkOverlap(30)
                 .build();
     }
 

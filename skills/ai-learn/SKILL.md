@@ -63,7 +63,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 ## 6. 踩坑清单
 - `.env` 之前只写 `../../.env` → IDEA 以 `projects` 启动读不到 key 报 401；现 import 兼容 `.env` / `../.env` / `../../.env`。
 - Spring AI 2.1.0 `InMemoryChatMemoryRepository` 已 `@Deprecated(forRemoval=true)` → 用 `MessageWindowChatMemory.Builder` 默认仓库。
-- `TokenTextSplitter.builder().withChunkSize(200).withChunkOverlap(30)`；`Document(id, text, metadata)`；切片 metadata 带 `source` 文件名。
+- 切分器 Bean：`RagConfig.tokenTextSplitter()` 从 `application.yml` 的 `app.rag.chunk-size`（默认 200）/ `app.rag.chunk-overlap`（默认 30）读取参数；`TokenTextSplitter.builder().withChunkSize(...).withChunkOverlap(...)`；`Document(id, text, metadata)`；切片 metadata 带 `source` 文件名。
 - pgvector 维度必须 `1024`（默认 1536 是 OpenAI 的，不改建表失败）；`id-type: TEXT` 才能用稳定 id 覆盖。
 - `CalculatorTools` 不用 SpEL 执行模型输入，手写四则解析器（安全）。
 - 2026-12-16 实测调用链：启动 → 首次 `/rag` 懒加载 7 片 → 相似度 0.75/0.59/0.46，回答带来源。

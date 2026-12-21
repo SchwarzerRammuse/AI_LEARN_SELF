@@ -1,6 +1,13 @@
 server:
   port: 8080
 
+app:
+  rag:
+    # TokenTextSplitter 切分参数（单位：token，CL100K tokenizer）
+    # 改这里后需重建 rag_documents（旧的超长编号切片不会自动删除）
+    chunk-size: 200
+    chunk-overlap: 30
+
 spring:
   application:
     name: spring-ai-demo
