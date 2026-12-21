@@ -1,7 +1,7 @@
 """阶段二深化 ④：切分参数对比实验（200/30 vs 100/20）。
 
 做什么：
-  1) 读取用项目同款 Spring AI TokenTextSplitter 生成的两种切分结果：
+  1) 读取用项目同款 Spring AI TokenTextSplitter 生成的两种切分结果（生成代码见 SplitChunks.java）：
        - chunks_200_30.json：chunkSize=200, chunkOverlap=30（7 片，和 rag_documents 一致）
        - chunks_100_20.json：chunkSize=100, chunkOverlap=20（13 片）
   2) 把两套切片重新向量化（bge-m3），写入临时表 rag_eval_chunks（用完 DROP，不动 rag_documents）；

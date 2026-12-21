@@ -17,7 +17,9 @@
 
 - `eval-set.json`：14 条评测集（每片 2 题，待学习者核对）
 - `eval.py`：调 bge-m3 向量化问题 → 查 Neon `rag_documents` → 计算 hit@k / recall@k / MRR@k（已实测）
-- `eval_chunking.py`：200/30 vs 100/20 切分对比实验（真实 `TokenTextSplitter` 切分结果在 `chunks_200_30.json` / `chunks_100_20.json`，临时表用完自动 DROP）
+- `eval_chunking.py`：200/30 vs 100/20 切分对比实验（临时表用完自动 DROP）
+- `SplitChunks.java`：切片生成代码（和 `RagService.load()` 同逻辑的 `TokenTextSplitter` 调用），用来生成 `chunks_200_30.json` / `chunks_100_20.json`
+- `chunks_200_30.json` / `chunks_100_20.json`：两套切分的生成结果，供对比实验直接读取
 - `README.md`：本文件，记录指标定义、实测结果与结论
 
 ## 运行
@@ -49,14 +51,38 @@ python labs/07-rag-eval/eval.py --topk 3,5
 
 ## 切分参数对比实验（200/30 vs 100/20）
 
+### 1. 生成切片（可复现）
+
+切分代码在 `SplitChunks.java`，和主项目 `RagService.load()` 用的是同一个 Spring AI `TokenTextSplitter`（CL100K tokenizer），只是把 `chunkSize` / `chunkOverlap` 作为命令行参数传入，输出 JSON。
+
+在仓库根目录执行（先确保 `JAVA_HOME` 指向 JDK25，`mvn` 可用）：
+
+```powershell
+mvn -q -f projects/spring-ai-demo/pom.xml dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+$cp = Get-Content projects/spring-ai-demo/target/classpath.txt -Raw
+
+java --class-path $cp labs/07-rag-eval/SplitChunks.java `
+     projects/spring-ai-demo/src/main/resources/knowledge 200 30 `
+     labs/07-rag-eval/chunks_200_30.json
+
+java --class-path $cp labs/07-rag-eval/SplitChunks.java `
+     projects/spring-ai-demo/src/main/resources/knowledge 100 20 `
+     labs/07-rag-eval/chunks_100_20.json
+```
+
+- 输出 1：`chunks_200_30.json`，7 片（与正式表 `rag_documents` 一致）
+- 输出 2：`chunks_100_20.json`，13 片
+- 正式链路没改：`RagService` 仍固定使用 `withChunkSize(200).withChunkOverlap(30)`，这两份 JSON 只服务离线评测。
+
+### 2. 跑对比实验
+
 运行：
 
 ```powershell
 & "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs/07-rag-eval/eval_chunking.py --topk 3,5
 ```
 
-- 两套切片均用项目同款 Spring AI `TokenTextSplitter`（CL100K tokenizer）生成：200/30 得到 7 片（与 `rag_documents` 一致），100/20 得到 13 片。
-- 为了同口径比较，两套切片都在临时表 `rag_eval_chunks` 里重新向量化、跑同一份 14 题评测集，跑完 `DROP TABLE`。
+- 两套切片都在临时表 `rag_eval_chunks` 里重新向量化、跑同一份 14 题评测集，跑完 `DROP TABLE`。
 - 100/20 切片编号变化，`eval_chunking.py` 里为每道题维护了对应的 `expected_ids`（Q01 岗位分层被切到两片，所以期望两片）。
 
 | 切分 | k | Hit@k | Recall@k | MRR@k |
