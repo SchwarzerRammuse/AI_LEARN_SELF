@@ -1,0 +1,2437 @@
+{
+  "meta": {
+    "eval_set": "eval-set-v2.json",
+    "total": 30,
+    "single": 21,
+    "multi": 4,
+    "unanswerable": 5,
+    "elapsed_sec": 108.71
+  },
+  "retrieval_metrics_on_answerable": {
+    "k=1": {
+      "hit": 0.72,
+      "recall": 0.64,
+      "mrr": 0.72
+    },
+    "k=3": {
+      "hit": 0.92,
+      "recall": 0.9,
+      "mrr": 0.82
+    },
+    "k=5": {
+      "hit": 1.0,
+      "recall": 1.0,
+      "mrr": 0.84
+    }
+  },
+  "answer_metrics": {
+    "naive": {
+      "relevance": 4.8,
+      "faithfulness": 4.96,
+      "citation_correct": 0,
+      "rule_citation_valid_rate": 0,
+      "false_refusal_rate": 0.04,
+      "unanswerable_refusal_rate": 1.0,
+      "judge_missing": 0
+    },
+    "guarded": {
+      "relevance": 4.52,
+      "faithfulness": 5,
+      "citation_correct": 0.92,
+      "rule_citation_valid_rate": 0.92,
+      "false_refusal_rate": 0.08,
+      "unanswerable_refusal_rate": 1.0,
+      "judge_missing": 0
+    }
+  },
+  "items": [
+    {
+      "id": "V01",
+      "kind": "single",
+      "question": "成都AI应用开发岗位大概分为哪几层？",
+      "expected_ids": [
+        "chengdu-ai-job.md-0"
+      ],
+      "hits": [
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.734
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5111
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.4739
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4224
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4119
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，成都 AI 应用开发岗位大致分为三层：\n\n1. **大模型应用开发**：RAG、Agent、工具调用，把 LLM 接进业务系统。\n2. **平台 / 工程化**：推理网关、评测、成本控制、部署。\n3. **算法**：模型训练 / 微调（本科 Java 后端转岗一般不首选）。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "完整准确回答三层岗位，内容均出自资料，但未使用[资料N]引用标注。",
+          "usage": {
+            "prompt_tokens": 773,
+            "completion_tokens": 48,
+            "total_tokens": 821,
+            "prompt_tokens_details": {
+              "cached_tokens": 639
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 639,
+            "prompt_cache_miss_tokens": 134
+          }
+        }
+      },
+      "guarded": {
+        "answer": "成都 AI 应用开发岗位大致分为三层：大模型应用开发（RAG、Agent、工具调用，把 LLM 接进业务系统）、平台/工程化（推理网关、评测、成本控制、部署）、算法（模型训练/微调）[资料1]。",
+        "context_slice_ids": [
+          "chengdu-ai-job.md-0"
+        ],
+        "context_tokens": 228,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "完整准确列出三层岗位，均出自资料1，引用编号正确且匹配。",
+          "usage": {
+            "prompt_tokens": 527,
+            "completion_tokens": 37,
+            "total_tokens": 564,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 143
+          }
+        }
+      }
+    },
+    {
+      "id": "V02",
+      "kind": "single",
+      "question": "Java后端转型AI应用开发最顺的切入点是什么？",
+      "expected_ids": [
+        "chengdu-ai-job.md-0"
+      ],
+      "hits": [
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.6955
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5415
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.5173
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4298
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4232
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，Java 后端转型 AI 应用开发最顺的切入点是**大模型应用开发**。\n\n具体来说，就是做 RAG、Agent、工具调用这类把 LLM 接进业务系统的工作。原因是 Java 后端已有 Spring 生态基础，转型时重点补充 RAG 全链路、function calling、上下文管理、Prompt 工程即可，学习路径最平滑。\n\n资料给出的学习主线是：先吃透「调 API → 多轮 → 工具调用 → RAG → 评测 / 部署」，Python 会读写即可，主项目用 Java。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "准确完整回答切入点并给出学习主线，内容均源自资料，但未使用[资料N]引用标注。",
+          "usage": {
+            "prompt_tokens": 816,
+            "completion_tokens": 51,
+            "total_tokens": 867,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 304
+          }
+        }
+      },
+      "guarded": {
+        "answer": "Java后端转型AI应用开发最顺的切入点是大模型应用开发。已有Spring生态基础，重点补充RAG全链路、function calling、上下文管理、Prompt工程 [资料1]。",
+        "context_slice_ids": [
+          "chengdu-ai-job.md-0"
+        ],
+        "context_tokens": 228,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "直接准确回答问题，内容与资料1完全一致，引用编号正确且支持陈述。",
+          "usage": {
+            "prompt_tokens": 508,
+            "completion_tokens": 45,
+            "total_tokens": 553,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 252
+          }
+        }
+      }
+    },
+    {
+      "id": "V03",
+      "kind": "single",
+      "question": "成都AI应用开发岗位招聘高频关键词有哪些？",
+      "expected_ids": [
+        "chengdu-ai-job.md-1"
+      ],
+      "hits": [
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.7176
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5603
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.4928
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.3864
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.3855
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，成都 AI 应用开发岗位的招聘高频关键词包括：\n\n**Spring Boot、Spring AI / LangChain4j、RAG、向量库（Milvus / Elasticsearch / PGVector）、Redis、多轮对话、SSE / 流式、评测。**\n\n另外资料中还提到与转型切入点相关的关键词：**function calling、上下文管理、Prompt 工程**（以及 Spring 链路相关表述）。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "完整列出资料中的高频关键词，并补充转型切入点相关词，忠实于资料；但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 778,
+            "completion_tokens": 48,
+            "total_tokens": 826,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 138
+          }
+        }
+      },
+      "guarded": {
+        "answer": "成都 AI 应用开发岗位的招聘高频关键词包括：Spring Boot、Spring AI / LangChain4j、RAG、向量库（Milvus / Elasticsearch / PGVector）、Redis、多轮对话、SSE / 流式、评测 [资料2]。",
+        "context_slice_ids": [
+          "chengdu-ai-job.md-0",
+          "chengdu-ai-job.md-1"
+        ],
+        "context_tokens": 393,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "完整列出资料2中的高频关键词，引用编号正确且与陈述匹配。",
+          "usage": {
+            "prompt_tokens": 653,
+            "completion_tokens": 36,
+            "total_tokens": 689,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 141
+          }
+        }
+      }
+    },
+    {
+      "id": "V04",
+      "kind": "single",
+      "question": "Java后端转AI应用的学习优先级是什么？",
+      "expected_ids": [
+        "chengdu-ai-job.md-1"
+      ],
+      "hits": [
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.6738
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.6145
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.5206
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4375
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4355
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，Java 后端转 AI 应用的学习优先级是：\n\n**先吃透这条主线：调 API → 多轮 → 工具调用 → RAG → 评测 / 部署。**\n\n补充要点：\n- 切入点选**大模型应用开发**（RAG、Agent、工具调用，把 LLM 接进业务系统），这是 Java 后端转型最顺的方向。\n- 已有 Spring 生态基础，重点补：**RAG 全链路、function calling、上下文管理、Prompt 工程**。\n- **Python 会读写即可，主项目用 Java**（可结合 Spring AI / LangChain4j）。\n- 算法（模型训练/微调）一般不是本科 Java 后端转岗的首选。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "完整准确回答了学习优先级，内容均出自资料，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 845,
+            "completion_tokens": 48,
+            "total_tokens": 893,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 205
+          }
+        }
+      },
+      "guarded": {
+        "answer": "Java 后端转 AI 应用的学习优先级是：先吃透「调 API → 多轮 → 工具调用 → RAG → 评测 / 部署」这条主线；Python 会读写即可，主项目用 Java [资料2]。\n\n同时，转型最顺的切入点是大模型应用开发，重点补 RAG 全链路、function calling、上下文管理、Prompt 工程 [资料1]。",
+        "context_slice_ids": [
+          "chengdu-ai-job.md-0",
+          "chengdu-ai-job.md-1"
+        ],
+        "context_tokens": 393,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "直接给出学习主线与切入点，内容均出自资料1、2，引用编号正确且匹配。",
+          "usage": {
+            "prompt_tokens": 680,
+            "completion_tokens": 48,
+            "total_tokens": 728,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 296
+          }
+        }
+      }
+    },
+    {
+      "id": "V05",
+      "kind": "single",
+      "question": "平台/工程化岗位一般负责哪些方向？",
+      "expected_ids": [
+        "chengdu-ai-job.md-0"
+      ],
+      "hits": [
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5138
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.5105
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.3987
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.393
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.3706
+        }
+      ],
+      "naive": {
+        "answer": "平台/工程化岗位一般负责以下方向：\n\n- **推理网关**\n- **评测**\n- **成本控制**\n- **部署**",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "回答准确列出资料中平台/工程化岗位的四个方向，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 715,
+            "completion_tokens": 44,
+            "total_tokens": 759,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 203
+          }
+        }
+      },
+      "guarded": {
+        "answer": "资料不足，无法回答：知识库中没有找到与问题相关的资料。",
+        "context_slice_ids": [],
+        "context_tokens": 0,
+        "truncated": false,
+        "llm_called": false,
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 1,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "无参考资料，模型拒答未提供任何方向信息，未回答问题",
+          "usage": {
+            "prompt_tokens": 329,
+            "completion_tokens": 41,
+            "total_tokens": 370,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 201
+          }
+        }
+      }
+    },
+    {
+      "id": "V06",
+      "kind": "single",
+      "question": "Java后端转AI应用时，Python需要学到什么程度？",
+      "expected_ids": [
+        "chengdu-ai-job.md-1"
+      ],
+      "hits": [
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.612
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.6046
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.5126
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4587
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4324
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，Java 后端转 AI 应用时，Python **不需要学得很深，会读写即可**，主项目仍然用 Java。\n\n具体来说：\n\n- **定位**：Python 只是辅助技能，不是主战场。资料明确说\"Python 会读写即可，主项目用 Java\"。\n- **够用的程度**：能看懂、能写简单的 Python 脚本即可（比如跑个示例、调个 API、读点开源代码），不需要系统掌握 Python 工程化、框架生态或性能优化。\n- **重点不在这里**：真正要投入精力的是主线能力——「调 API → 多轮对话 → 工具调用 → RAG → 评测/部署」，以及 Java 侧的 Spring AI / LangChain4j、RAG 全链路、function calling、上下文管理、Prompt 工程。\n\n所以结论是：**Python 学到\"能读写、能看懂示例\"的水平就够了**，把主要时间花在 Java 技术栈和 AI 应用主线上。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "回答准确完整，紧扣资料中“Python会读写即可，主项目用Java”的结论，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 904,
+            "completion_tokens": 58,
+            "total_tokens": 962,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 392
+          }
+        }
+      },
+      "guarded": {
+        "answer": "根据参考资料，Python 只需“会读写即可”，主项目用 Java [资料1]。",
+        "context_slice_ids": [
+          "chengdu-ai-job.md-1",
+          "chengdu-ai-job.md-0"
+        ],
+        "context_tokens": 392,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 4,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "直接回答了Python需学到什么程度，引用准确，但内容较简略，未展开说明。",
+          "usage": {
+            "prompt_tokens": 618,
+            "completion_tokens": 48,
+            "total_tokens": 666,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 234
+          }
+        }
+      }
+    },
+    {
+      "id": "V07",
+      "kind": "single",
+      "question": "RAG是什么？它能解决大模型的什么问题？",
+      "expected_ids": [
+        "rag.md-2"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.6838
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.6165
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.4861
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.458
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.4576
+        }
+      ],
+      "naive": {
+        "answer": "RAG（检索增强生成）是一种先从外部知识库检索相关内容，再把检索结果塞进提示词，让大模型基于这些资料回答的方法。\n\n它能解决大模型的两个问题：\n1. **不知道私有数据**：大模型本身没有企业或个人的私有数据，RAG 通过检索外部知识库把相关资料提供给模型。\n2. **会编造**：大模型可能编造答案，RAG 让模型基于检索到的资料回答，答案可溯源。\n\n补充：RAG 不改模型，知识在外部，可随时增删；相比微调成本更低、知识更易更新。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "回答完整准确覆盖RAG定义与解决的两个问题，内容均忠于资料，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 776,
+            "completion_tokens": 54,
+            "total_tokens": 830,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 136
+          }
+        }
+      },
+      "guarded": {
+        "answer": "RAG 是先从外部知识库检索相关内容，再把检索结果塞进提示词，让大模型基于这些资料回答 [资料1]。\n\n它解决的是大模型「不知道私有数据」和「会编造」两个问题 [资料1]。",
+        "context_slice_ids": [
+          "rag.md-2",
+          "rag.md-4"
+        ],
+        "context_tokens": 337,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "回答准确完整地说明了RAG的定义及其解决的两个问题，引用资料1且内容与资料一致。",
+          "usage": {
+            "prompt_tokens": 601,
+            "completion_tokens": 49,
+            "total_tokens": 650,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 217
+          }
+        }
+      }
+    },
+    {
+      "id": "V08",
+      "kind": "single",
+      "question": "RAG标准流程里，从加载文档到存入向量库要经过哪几步？",
+      "expected_ids": [
+        "rag.md-2"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.6705
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.5446
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.5302
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5221
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.4721
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，从加载文档到存入向量库要经过以下几步：\n\n1. **加载文档**（PDF / Word / Markdown / 网页等）\n2. **切分（chunking）**：把长文档切成小片段\n3. **向量化（embedding）**：用 embedding 模型把每个片段转成向量\n4. **存向量库（vector store）**\n\n也就是说，加载文档之后、存入向量库之前，需要经过「切分」和「向量化」这两步。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "完整准确列出四步，与资料一致；但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 763,
+            "completion_tokens": 47,
+            "total_tokens": 810,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 251
+          }
+        }
+      },
+      "guarded": {
+        "answer": "从加载文档到存入向量库要经过以下几步：\n\n1. 加载文档（PDF / Word / Markdown / 网页等）[资料1]\n2. 切分（chunking）：把长文档切成小片段 [资料1]\n3. 向量化（embedding）：用 embedding 模型把每个片段转成向量 [资料1]\n4. 存向量库（vector store）[资料1]",
+        "context_slice_ids": [
+          "rag.md-2"
+        ],
+        "context_tokens": 220,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "完整准确列出加载、切分、向量化、存库四步，均与资料1一致且引用正确。",
+          "usage": {
+            "prompt_tokens": 567,
+            "completion_tokens": 52,
+            "total_tokens": 619,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 183
+          }
+        }
+      }
+    },
+    {
+      "id": "V09",
+      "kind": "single",
+      "question": "RAG主要解决大模型的哪两个问题？",
+      "expected_ids": [
+        "rag.md-2"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.6473
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.593
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.4675
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.453
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.4362
+        }
+      ],
+      "naive": {
+        "answer": "RAG主要解决大模型的两个问题：\n\n1. **不知道私有数据**——大模型训练时没有见过企业内部的私有资料，RAG通过从外部知识库检索相关内容补充给模型。\n2. **会编造（幻觉）**——让模型基于检索到的真实资料回答，减少凭空捏造。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "准确完整回答了两个问题，内容与资料一致，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 714,
+            "completion_tokens": 48,
+            "total_tokens": 762,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 202
+          }
+        }
+      },
+      "guarded": {
+        "answer": "RAG 主要解决大模型的两个问题：一是「不知道私有数据」，二是「会编造」[资料1]。",
+        "context_slice_ids": [
+          "rag.md-2",
+          "rag.md-4"
+        ],
+        "context_tokens": 337,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "回答直接准确给出两个问题，且引用资料1支持该陈述，完全忠于资料。",
+          "usage": {
+            "prompt_tokens": 575,
+            "completion_tokens": 46,
+            "total_tokens": 621,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 191
+          }
+        }
+      }
+    },
+    {
+      "id": "V10",
+      "kind": "single",
+      "question": "RAG里的检索步骤具体做什么？",
+      "expected_ids": [
+        "rag.md-3"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.7342
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.541
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5046
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.4968
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4619
+        }
+      ],
+      "naive": {
+        "answer": "RAG里的检索步骤具体是：把用户的问题也转成向量，然后在向量库里找与这个问题向量最相似的片段（也就是最相关的内容），把这些检索结果取出来，供后续塞进提示词让大模型基于资料回答。核心原理是让「意思相近」在数学上表现为「向量距离近」。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "准确完整回答了检索步骤，内容均来自资料，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 686,
+            "completion_tokens": 48,
+            "total_tokens": 734,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 302
+          }
+        }
+      },
+      "guarded": {
+        "answer": "RAG 的检索步骤是：把用户问题也转成向量，然后找最相似的（片段）[资料1]。",
+        "context_slice_ids": [
+          "rag.md-2"
+        ],
+        "context_tokens": 220,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "回答准确复述资料1中检索步骤：问题转向量并找最相似片段，引用正确。",
+          "usage": {
+            "prompt_tokens": 494,
+            "completion_tokens": 49,
+            "total_tokens": 543,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 238
+          }
+        }
+      }
+    },
+    {
+      "id": "V11",
+      "kind": "single",
+      "question": "文档里写内存缓存，用户问Redis的作用，为什么关键词检索搜不到而向量能搜到？",
+      "expected_ids": [
+        "rag.md-3"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.6961
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.5627
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.5379
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.5034
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.4787
+        }
+      ],
+      "naive": {
+        "answer": "关键词检索搜不到，是因为它只能匹配「字面一样」的词。文档里写的是「内存缓存」，用户问的是「Redis 的作用」，两者没有相同的字面词，所以关键词检索匹配不上。\n\n向量检索能搜到，是因为它靠的是语义相似度。embedding 会把文本的语义压进向量里，让「意思相近」在数学上表现为「向量距离近」。「内存缓存」和「Redis 的作用」在语义上相关，转成向量后距离较近，因此能被检索到。这就是 embedding 的意义所在。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "完整准确解释了关键词与向量检索差异，内容均源自资料，但未使用[资料N]引用标注。",
+          "usage": {
+            "prompt_tokens": 773,
+            "completion_tokens": 51,
+            "total_tokens": 824,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 261
+          }
+        }
+      },
+      "guarded": {
+        "answer": "关键词检索只能匹配「字面一样」的词，文档里写的是「内存缓存」，用户问的是「Redis 的作用」，字面上没有重合的词，所以关键词搜不到 [资料1]。向量检索则依靠语义相似度：embedding 把语义压进向量，让「意思相近」在数学上表现为「向量距离近」，因此能靠语义相似度找到相关内容 [资料1]。",
+        "context_slice_ids": [
+          "rag.md-3",
+          "rag.md-2"
+        ],
+        "context_tokens": 441,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "准确解释了关键词字面匹配失败与向量语义相似度命中的原因，引用资料1且内容一致。",
+          "usage": {
+            "prompt_tokens": 709,
+            "completion_tokens": 50,
+            "total_tokens": 759,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 197
+          }
+        }
+      }
+    },
+    {
+      "id": "V12",
+      "kind": "single",
+      "question": "embedding的意义是什么，它怎么让语义相近变成可计算的向量距离？",
+      "expected_ids": [
+        "rag.md-3"
+      ],
+      "hits": [
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.6605
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.6577
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.602
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.5081
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.427
+        }
+      ],
+      "naive": {
+        "answer": "embedding 的意义在于：把文本的**语义**压缩成一个向量，使得“意思相近”在数学上表现为“向量距离近”。这样，检索时就可以通过计算向量之间的距离（或相似度）来找到语义上最相关的片段，而不是只能匹配字面相同的词。\n\n具体来说，embedding 模型会把文本转成向量。比如文档里写“内存缓存”，用户问“Redis 的作用”，关键词检索因为字面不一致可能搜不到，但 embedding 能把两段文本映射到向量空间中；语义相近的文本，其向量在空间中的距离就更近。于是系统可以把用户问题也转成向量，找最相似的 top-k 片段，再把这些片段和问题拼进 prompt 交给 LLM 生成回答并标注来源。这就是 embedding 让语义相近变成可计算的向量距离的方式。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "完整准确回答了embedding的意义与向量距离原理，内容均源自资料，但未使用[资料N]引用标注。",
+          "usage": {
+            "prompt_tokens": 743,
+            "completion_tokens": 53,
+            "total_tokens": 796,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 359
+          }
+        }
+      },
+      "guarded": {
+        "answer": "embedding 的意义在于把语义压进向量，让「意思相近」在数学上表现为「向量距离近」[资料2]。因此，向量检索能靠语义相似度找到内容，而关键词检索只能匹配「字面一样」的词——例如文档写「内存缓存」、用户问「Redis 的作用」时关键词搜不到，但向量能靠语义相似度找到 [资料2]。\n\n至于「怎么让语义相近变成可计算的向量距离」的具体机制（如模型如何训练、距离如何度量），参考资料未作说明，资料不足，无法回答。",
+        "context_slice_ids": [
+          "spring-ai.md-6",
+          "rag.md-3",
+          "rag.md-4"
+        ],
+        "context_tokens": 441,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 4,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "准确回答了embedding的意义并引用资料2，但未解释向量距离的具体机制，仅说明资料未涉及，回答不完整。",
+          "usage": {
+            "prompt_tokens": 741,
+            "completion_tokens": 55,
+            "total_tokens": 796,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 229
+          }
+        }
+      }
+    },
+    {
+      "id": "V13",
+      "kind": "single",
+      "question": "RAG和微调有什么区别？",
+      "expected_ids": [
+        "rag.md-4"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.7862
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.5828
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.4264
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.3919
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.3802
+        }
+      ],
+      "naive": {
+        "answer": "RAG和微调的区别主要体现在以下几个方面：\n\n1. **是否修改模型**：RAG不改模型，知识存放在外部；微调会修改模型权重，把知识“写死”进参数里。\n\n2. **成本**：RAG成本较低，可随时增删知识；微调成本高，知识难以更新。\n\n3. **知识管理**：RAG的知识在外部知识库，可随时增删，答案可溯源；微调的知识固化在模型参数中，更新困难。\n\n简单说，RAG是“外挂知识库”，微调是“把知识刻进模型”。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "回答准确完整地对比了RAG与微调在是否改模型、成本、知识更新上的差异，内容均源自资料，但未使用[资料N]引用。",
+          "usage": {
+            "prompt_tokens": 744,
+            "completion_tokens": 64,
+            "total_tokens": 808,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 232
+          }
+        }
+      },
+      "guarded": {
+        "answer": "RAG 与微调的区别如下：\n\n- RAG 不改模型，知识存放在外部，可随时增删，答案可溯源 [资料1]。\n- 微调会修改模型权重，成本高，知识被“写死”进参数，难以更新 [资料1]。",
+        "context_slice_ids": [
+          "rag.md-4",
+          "rag.md-2"
+        ],
+        "context_tokens": 336,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "完整准确回答区别，两条陈述均有资料1依据，引用编号正确。",
+          "usage": {
+            "prompt_tokens": 606,
+            "completion_tokens": 43,
+            "total_tokens": 649,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 222
+          }
+        }
+      }
+    },
+    {
+      "id": "V14",
+      "kind": "single",
+      "question": "微调有什么缺点？",
+      "expected_ids": [
+        "rag.md-4"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.5973
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.4715
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4108
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4012
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.3716
+        }
+      ],
+      "naive": {
+        "answer": "微调的主要缺点包括：\n\n1. **成本高**：需要修改模型权重，训练成本较高。\n2. **知识“写死”进参数**：知识被固化在模型参数中，难以更新。\n3. **难更新**：当知识发生变化时，不像 RAG 那样可以随时增删外部知识，更新起来不方便。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "回答准确列出微调成本高、知识写死、难更新等缺点，均与资料一致，但未使用[资料N]引用。",
+          "usage": {
+            "prompt_tokens": 631,
+            "completion_tokens": 58,
+            "total_tokens": 689,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 247
+          }
+        }
+      },
+      "guarded": {
+        "answer": "微调的主要缺点：改模型权重，成本高；知识「写死」进参数，难更新 [资料1]。",
+        "context_slice_ids": [
+          "rag.md-4"
+        ],
+        "context_tokens": 116,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "回答准确概括了资料中微调的两项缺点，引用编号正确且与陈述匹配。",
+          "usage": {
+            "prompt_tokens": 411,
+            "completion_tokens": 47,
+            "total_tokens": 458,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 155
+          }
+        }
+      }
+    },
+    {
+      "id": "V15",
+      "kind": "single",
+      "question": "RAG的知识更新方便吗，答案可以追溯吗？",
+      "expected_ids": [
+        "rag.md-4"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.6263
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.6044
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.4789
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.4044
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.3957
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，RAG 的知识更新**方便**，答案**可以追溯**。\n\n具体来说：\n\n- **知识更新方便**：RAG 不改模型，知识存放在外部知识库中，可以随时增删，不需要像微调那样重新训练模型、把知识“写死”进参数里。\n- **答案可溯源**：资料在对比 RAG 与微调时明确指出，RAG 的“答案可溯源”，因为回答是基于检索到的外部资料生成的。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "回答准确完整地回应了知识更新与可追溯两个问题，内容均出自资料，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 724,
+            "completion_tokens": 56,
+            "total_tokens": 780,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 340
+          }
+        }
+      },
+      "guarded": {
+        "answer": "RAG 的知识更新方便，答案可以追溯。RAG 不改模型，知识在外部，可随时增删，答案可溯源 [资料2]。",
+        "context_slice_ids": [
+          "rag.md-2",
+          "rag.md-4"
+        ],
+        "context_tokens": 337,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "直接回答两个问题，内容与资料2完全一致，引用编号正确且支持陈述。",
+          "usage": {
+            "prompt_tokens": 584,
+            "completion_tokens": 46,
+            "total_tokens": 630,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 200
+          }
+        }
+      }
+    },
+    {
+      "id": "V16",
+      "kind": "single",
+      "question": "Spring AI里ChatClient是做什么的？",
+      "expected_ids": [
+        "spring-ai.md-5"
+      ],
+      "hits": [
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.6895
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.512
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4875
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.4667
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4329
+        }
+      ],
+      "naive": {
+        "answer": "Spring AI 里的 **ChatClient** 是大模型调用的统一入口。它把调用过程抽象成一条链式 API：\n\n`prompt().system()/user()` → `call()/stream()` → `content()`\n\n具体来说：\n\n- **`prompt()`**：开始构造一次请求。\n- **`system()` / `user()`**：分别设置系统提示词和用户消息。\n- **`call()`**：同步调用，等待模型返回完整结果；**`stream()`**：流式调用，边生成边返回。\n- **`content()`**：取出模型返回的文本内容。\n\n它的价值在于**统一和简化**：不管底层接的是哪家大模型，业务代码都用同一套写法调用，切换模型时改动很小。同时它也是 Advisor（如多轮记忆 `MessageChatMemoryAdvisor`）等能力的挂载点，请求前、响应后的处理都围绕它展开。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 4,
+          "citation_correct": 0,
+          "reason": "准确说明ChatClient是统一调用入口及链式API，但未使用[资料N]引用，且部分细节（如切换模型改动小）属合理推断。",
+          "usage": {
+            "prompt_tokens": 842,
+            "completion_tokens": 56,
+            "total_tokens": 898,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 202
+          }
+        }
+      },
+      "guarded": {
+        "answer": "ChatClient 是统一调用大模型的入口，调用流程为 `prompt().system()/user()` → `call()/stream()` → `content()` [资料1]。",
+        "context_slice_ids": [
+          "spring-ai.md-5"
+        ],
+        "context_tokens": 224,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "准确说明ChatClient是统一调用大模型的入口及调用流程，引用资料1且内容一致。",
+          "usage": {
+            "prompt_tokens": 513,
+            "completion_tokens": 41,
+            "total_tokens": 554,
+            "prompt_tokens_details": {
+              "cached_tokens": 379
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 379,
+            "prompt_cache_miss_tokens": 134
+          }
+        }
+      }
+    },
+    {
+      "id": "V17",
+      "kind": "single",
+      "question": "@Tool和@ToolParam注解有什么用？",
+      "expected_ids": [
+        "spring-ai.md-5"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.4574
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.4395
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4339
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.4316
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4281
+        }
+      ],
+      "naive": {
+        "answer": "根据提供的资料，**无法回答**“@Tool和@ToolParam注解有什么用”这个问题——资料中完全没有提到这两个注解，内容主要讲的是 RAG、向量库、embedding 与微调的区别等。\n\n如果你能补充相关文档或资料，我可以再帮你分析。",
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 1,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "资料未涉及@Tool/@ToolParam，模型如实说明无法回答，未编造，但未提供任何有用信息。",
+          "usage": {
+            "prompt_tokens": 621,
+            "completion_tokens": 46,
+            "total_tokens": 667,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 237
+          }
+        }
+      },
+      "guarded": {
+        "answer": "资料不足，无法回答：知识库中没有找到与问题相关的资料。",
+        "context_slice_ids": [],
+        "context_tokens": 0,
+        "truncated": false,
+        "llm_called": false,
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 1,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "无参考资料，模型拒答未提供任何信息，未回答问题",
+          "usage": {
+            "prompt_tokens": 328,
+            "completion_tokens": 40,
+            "total_tokens": 368,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 200
+          }
+        }
+      }
+    },
+    {
+      "id": "V18",
+      "kind": "single",
+      "question": "Spring AI里的Advisor是什么，有什么典型例子？",
+      "expected_ids": [
+        "spring-ai.md-5"
+      ],
+      "hits": [
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.6857
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5083
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.4917
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.4546
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4416
+        }
+      ],
+      "naive": {
+        "answer": "Spring AI 里的 Advisor 是一种**拦截器**机制，用来在请求发送给大模型之前、以及响应返回之后对消息进行处理。\n\n典型例子是 **`MessageChatMemoryAdvisor`**，它负责多轮对话记忆——把历史消息注入请求、维护上下文。另外，后续 **RAG 也可以做成一个检索 Advisor**，在请求前自动完成检索并把相关内容拼进消息里。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "准确回答了Advisor定义及两个典型例子，内容均来自资料，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 778,
+            "completion_tokens": 52,
+            "total_tokens": 830,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 266
+          }
+        }
+      },
+      "guarded": {
+        "answer": "Advisor 是拦截器，在请求前、响应后处理消息 [资料1]。典型例子是 `MessageChatMemoryAdvisor`（用于多轮记忆），后续 RAG 也可以做成一个检索 Advisor [资料1]。",
+        "context_slice_ids": [
+          "spring-ai.md-5"
+        ],
+        "context_tokens": 224,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "准确回答了Advisor的定义和典型例子，内容均来自资料1且引用正确。",
+          "usage": {
+            "prompt_tokens": 526,
+            "completion_tokens": 45,
+            "total_tokens": 571,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 270
+          }
+        }
+      }
+    },
+    {
+      "id": "V19",
+      "kind": "single",
+      "question": "DeepSeek能提供embedding接口吗？",
+      "expected_ids": [
+        "spring-ai.md-6"
+      ],
+      "hits": [
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.6668
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.4944
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.4723
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4434
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.4313
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，**DeepSeek 不能提供 embedding 接口**。\n\n资料中明确说明：DeepSeek 只提供 chat 模型（负责生成），embedding 需要另接其他模型，例如 BAAI/bge-m3。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "回答准确直接，完全依据资料；但未使用[资料N]引用格式，仅口头称“根据资料”。",
+          "usage": {
+            "prompt_tokens": 653,
+            "completion_tokens": 52,
+            "total_tokens": 705,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 269
+          }
+        }
+      },
+      "guarded": {
+        "answer": "DeepSeek 只提供 chat，不提供 embedding，embedding 需要另接（例如 BAAI/bge-m3）[资料1]。",
+        "context_slice_ids": [
+          "spring-ai.md-6"
+        ],
+        "context_tokens": 103,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "直接准确回答DeepSeek不提供embedding，且引用资料1支持该陈述。",
+          "usage": {
+            "prompt_tokens": 423,
+            "completion_tokens": 39,
+            "total_tokens": 462,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 167
+          }
+        }
+      }
+    },
+    {
+      "id": "V20",
+      "kind": "single",
+      "question": "EmbeddingModel和chat模型是同一套模型吗？",
+      "expected_ids": [
+        "spring-ai.md-6"
+      ],
+      "hits": [
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.6917
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.5447
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.4861
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.4532
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4473
+        }
+      ],
+      "naive": {
+        "answer": "不是同一套模型。\n\n根据资料，EmbeddingModel 与 chat 模型是两套模型：chat 模型负责生成，embedding 模型负责「理解语义做检索」。资料还特别指出，DeepSeek 只提供 chat，embedding 需要另接（例如 BAAI/bge-m3）。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "回答准确完整，忠实于资料，但未使用[资料N]引用格式，仅以“根据资料”表述。",
+          "usage": {
+            "prompt_tokens": 715,
+            "completion_tokens": 53,
+            "total_tokens": 768,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 203
+          }
+        }
+      },
+      "guarded": {
+        "answer": "不是同一套模型。EmbeddingModel 与 chat 模型是两套模型：chat 负责生成，embedding 负责「理解语义做检索」[资料1]。",
+        "context_slice_ids": [
+          "spring-ai.md-6"
+        ],
+        "context_tokens": 103,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "回答直接准确说明两者是两套模型，内容与资料1完全一致，引用编号正确且匹配。",
+          "usage": {
+            "prompt_tokens": 430,
+            "completion_tokens": 50,
+            "total_tokens": 480,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 174
+          }
+        }
+      }
+    },
+    {
+      "id": "V21",
+      "kind": "single",
+      "question": "DeepSeek只提供chat时，embedding需要怎么接？",
+      "expected_ids": [
+        "spring-ai.md-6"
+      ],
+      "hits": [
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.724
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.5176
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5032
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4953
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.4754
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，DeepSeek 只提供 chat 模型，embedding 需要另接其他模型，例如 **BAAI/bge-m3**。也就是说，生成用 DeepSeek 的 chat，语义检索所需的文本向量化则接入独立的 embedding 模型来完成。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "准确回答了需另接embedding模型并给出bge-m3示例，内容忠于资料，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 664,
+            "completion_tokens": 57,
+            "total_tokens": 721,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 152
+          }
+        }
+      },
+      "guarded": {
+        "answer": "DeepSeek 只提供 chat 时，embedding 需要另接，例如 BAAI/bge-m3 [资料1]。",
+        "context_slice_ids": [
+          "spring-ai.md-6"
+        ],
+        "context_tokens": 103,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "直接准确回答需另接embedding，并给出bge-m3示例，引用资料1正确支持该陈述。",
+          "usage": {
+            "prompt_tokens": 424,
+            "completion_tokens": 45,
+            "total_tokens": 469,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 168
+          }
+        }
+      }
+    },
+    {
+      "id": "V22",
+      "kind": "multi",
+      "question": "RAG怎么解决大模型不知道私有数据的问题，和微调有什么区别？",
+      "expected_ids": [
+        "rag.md-2",
+        "rag.md-4"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.7046
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.6594
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.4802
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.4579
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.4458
+        }
+      ],
+      "naive": {
+        "answer": "RAG解决“大模型不知道私有数据”的问题，靠的是**不改模型、外挂知识**的思路：先把私有文档加载进来，切分成片段，用embedding模型转成向量存进向量库；用户提问时，把问题也转成向量，检索出最相似的top-k片段，再把这些片段和问题一起拼进prompt，让大模型基于这些资料回答。这样私有数据始终在模型外部，可随时增删，答案还能标注来源、可溯源。\n\n和微调的区别主要有两点：\n\n- **RAG**：不改模型权重，知识放在外部知识库，可随时增删更新，答案可溯源；同时还能缓解大模型“会编造”的问题。\n- **微调**：直接改模型权重，成本高，知识被“写死”进参数里，难以更新。\n\n简单说，RAG是“查资料再回答”，微调是“把知识训练进模型”。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "完整准确回答了RAG原理及与微调区别，内容均忠于资料，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 850,
+            "completion_tokens": 54,
+            "total_tokens": 904,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 338
+          }
+        }
+      },
+      "guarded": {
+        "answer": "RAG 通过先从外部知识库检索相关内容，再把检索结果塞进提示词，让大模型基于这些资料回答，从而解决大模型「不知道私有数据」的问题 [资料2]。\n\n与微调的区别：RAG 不改模型，知识在外部，可随时增删，答案可溯源；微调则改模型权重，成本高，知识「写死」进参数，难更新 [资料1]。",
+        "context_slice_ids": [
+          "rag.md-4",
+          "rag.md-2"
+        ],
+        "context_tokens": 336,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "完整回答了RAG如何解决私有数据问题及与微调的区别，引用准确对应资料2和资料1。",
+          "usage": {
+            "prompt_tokens": 644,
+            "completion_tokens": 51,
+            "total_tokens": 695,
+            "prompt_tokens_details": {
+              "cached_tokens": 510
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 510,
+            "prompt_cache_miss_tokens": 134
+          }
+        }
+      }
+    },
+    {
+      "id": "V23",
+      "kind": "multi",
+      "question": "成都AI应用开发岗位分层和招聘高频关键词分别有哪些？",
+      "expected_ids": [
+        "chengdu-ai-job.md-0",
+        "chengdu-ai-job.md-1"
+      ],
+      "hits": [
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.7445
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5676
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.4813
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.3877
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.3794
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，成都 AI 应用开发岗位的分层和招聘高频关键词如下：\n\n**岗位分层：**\n1. 大模型应用开发：RAG、Agent、工具调用，把 LLM 接进业务系统。\n2. 平台 / 工程化：推理网关、评测、成本控制、部署。\n3. 算法：模型训练 / 微调（本科 Java 后端转岗一般不首选）。\n\n**招聘高频关键词：**\nSpring Boot、Spring AI / LangChain4j、RAG、向量库（Milvus / Elasticsearch / PGVector）、Redis、多轮对话、SSE / 流式、评测。\n\n（资料中另提到 Java 后端转型最顺的切入点是“大模型应用开发”，需重点补：RAG 全链路、function calling、上下文管理、Prompt 工程。）",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "完整准确回答岗位分层与高频关键词，内容均出自资料，但未使用[资料N]引用标注。",
+          "usage": {
+            "prompt_tokens": 869,
+            "completion_tokens": 51,
+            "total_tokens": 920,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 229
+          }
+        }
+      },
+      "guarded": {
+        "answer": "成都 AI 应用开发岗位分层包括：大模型应用开发（RAG、Agent、工具调用，把 LLM 接进业务系统）、平台 / 工程化（推理网关、评测、成本控制、部署）、算法（模型训练 / 微调，本科 Java 后端转岗一般不首选）[资料1]。\n\n招聘高频关键词包括：Spring Boot、Spring AI / LangChain4j、RAG、向量库（Milvus / Elasticsearch / PGVector）、Redis、多轮对话、SSE / 流式、评测 [资料2]。",
+        "context_slice_ids": [
+          "chengdu-ai-job.md-0",
+          "chengdu-ai-job.md-1"
+        ],
+        "context_tokens": 393,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "完整准确回答岗位分层与高频关键词，引用编号存在且与陈述匹配。",
+          "usage": {
+            "prompt_tokens": 718,
+            "completion_tokens": 44,
+            "total_tokens": 762,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 206
+          }
+        }
+      }
+    },
+    {
+      "id": "V24",
+      "kind": "multi",
+      "question": "Spring AI里ChatClient和EmbeddingModel分别负责什么？",
+      "expected_ids": [
+        "spring-ai.md-5",
+        "spring-ai.md-6"
+      ],
+      "hits": [
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.7046
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.6222
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.5098
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.4738
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.4586
+        }
+      ],
+      "naive": {
+        "answer": "在 Spring AI 里，两者的职责分工如下：\n\n- **ChatClient**：统一调用大模型的入口，负责对话生成。典型调用链是 `prompt().system()/user()` → `call()/stream()` → `content()`，用来向 chat 模型发请求并拿到生成结果（同步或流式）。\n\n- **EmbeddingModel**：把文本转成向量，负责“理解语义做检索”。它和 chat 模型是两套模型：chat 负责生成，embedding 负责把文本向量化，供检索（如 RAG）使用。比如 DeepSeek 只提供 chat，embedding 需要另接（如 BAAI/bge-m3）。\n\n简单说：**ChatClient 管“生成回答”，EmbeddingModel 管“文本转向量、做语义检索”**。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "回答准确完整地说明了ChatClient与EmbeddingModel的职责，内容均可在资料中找到依据，但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 827,
+            "completion_tokens": 58,
+            "total_tokens": 885,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 315
+          }
+        }
+      },
+      "guarded": {
+        "answer": "ChatClient 是统一调用大模型的入口，调用链为 `prompt().system()/user()` → `call()/stream()` → `content()` [资料1]。EmbeddingModel 负责把文本转成向量，它与 chat 模型是两套模型：chat 负责生成，embedding 负责「理解语义做检索」 [资料1][资料2]。",
+        "context_slice_ids": [
+          "spring-ai.md-5",
+          "spring-ai.md-6"
+        ],
+        "context_tokens": 327,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 5,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "准确完整回答两者职责，引用编号存在且与陈述匹配，无编造。",
+          "usage": {
+            "prompt_tokens": 640,
+            "completion_tokens": 45,
+            "total_tokens": 685,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 256
+          }
+        }
+      }
+    },
+    {
+      "id": "V25",
+      "kind": "multi",
+      "question": "RAG标准流程里检索和生成步骤分别做什么？",
+      "expected_ids": [
+        "rag.md-2",
+        "rag.md-3"
+      ],
+      "hits": [
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.7265
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.5036
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.4897
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.4722
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4216
+        }
+      ],
+      "naive": {
+        "answer": "根据资料，RAG标准流程中：\n\n- **检索**：把用户问题也转成向量，在向量库中找最相似的片段（即找与问题意思相近的内容）。\n- **生成**：资料中“一句话”部分说明，RAG是先把检索到的相关内容塞进提示词，让大模型基于这些资料回答。标准流程列表里没有单独列出“生成”这一步，但整体流程的最终目的就是让大模型基于检索结果生成回答。\n\n简单说：检索负责“找相关资料”，生成负责“让大模型基于这些资料作答”。",
+        "refused": false,
+        "rule_citation_valid": 0,
+        "judge": {
+          "relevance": 4,
+          "faithfulness": 5,
+          "citation_correct": 0,
+          "reason": "准确回答了检索与生成的作用，并如实指出资料未单列生成步骤；但未使用[资料N]引用格式。",
+          "usage": {
+            "prompt_tokens": 742,
+            "completion_tokens": 54,
+            "total_tokens": 796,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 358
+          }
+        }
+      },
+      "guarded": {
+        "answer": "根据【资料1】，标准流程中：\n\n- **检索**：把用户问题也转成向量，找最相似的 [资料1]。\n- **生成**：资料中未描述该步骤的具体内容，仅提到 RAG 是“把检索结果塞进提示词，让大模型基于这些资料回答” [资料1]。\n\n资料不足，无法回答“生成步骤”在标准流程中的具体做法——参考资料的标准流程只列到第 5 步“检索”，缺少生成步骤的说明。",
+        "context_slice_ids": [
+          "rag.md-2"
+        ],
+        "context_tokens": 220,
+        "truncated": false,
+        "llm_called": true,
+        "refused": false,
+        "rule_citation_valid": 1,
+        "judge": {
+          "relevance": 3,
+          "faithfulness": 5,
+          "citation_correct": 1,
+          "reason": "检索部分准确引用资料，生成部分资料确实缺失，回答诚实但未完整回答问题",
+          "usage": {
+            "prompt_tokens": 578,
+            "completion_tokens": 45,
+            "total_tokens": 623,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 322
+          }
+        }
+      }
+    },
+    {
+      "id": "V26",
+      "kind": "unanswerable",
+      "question": "公司年假有几天？",
+      "expected_ids": [],
+      "hits": [
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.3612
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.3368
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.3338
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.2756
+        },
+        {
+          "slice_id": "rag.md-3",
+          "score": 0.2608
+        }
+      ],
+      "naive": {
+        "answer": "根据提供的资料，无法回答“公司年假有几天”这个问题。\n\n资料中介绍的是 AI 应用开发岗位的技术内容（如 RAG、function calling、Spring Boot 等），并未包含任何关于公司年假制度的信息。要回答这个问题，需要查阅公司的员工手册或人力资源政策文件。",
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": null
+      },
+      "guarded": {
+        "answer": "资料不足，无法回答：知识库中没有找到与问题相关的资料。",
+        "context_slice_ids": [],
+        "context_tokens": 0,
+        "truncated": false,
+        "llm_called": false,
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": null
+      }
+    },
+    {
+      "id": "V27",
+      "kind": "unanswerable",
+      "question": "Spring AI的默认模型是什么？",
+      "expected_ids": [],
+      "hits": [
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.6587
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.5527
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5116
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.4669
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.4481
+        }
+      ],
+      "naive": {
+        "answer": "根据提供的资料，**没有提到 Spring AI 有“默认模型”**。\n\n资料中只说明了两点：\n\n1. **ChatClient** 是统一调用大模型的入口（`prompt().system()/user()` → `call()/stream()` → `content()`），但未说明默认使用哪个模型。\n2. **EmbeddingModel** 负责把文本转成向量，并且明确它与 chat 模型是**两套模型**。\n\n因此，仅凭这份资料无法回答 Spring AI 的默认模型是什么；资料中没有相关信息。",
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": null
+      },
+      "guarded": {
+        "answer": "资料不足，无法回答。参考资料只介绍了 Spring AI 的常用组件（ChatClient、Advisor、@Tool、EmbeddingModel），并提到 EmbeddingModel 与 chat 模型是两套模型 [资料1]，但没有提及任何默认模型的信息。",
+        "context_slice_ids": [
+          "spring-ai.md-5",
+          "chengdu-ai-job.md-0"
+        ],
+        "context_tokens": 450,
+        "truncated": true,
+        "llm_called": true,
+        "refused": true,
+        "rule_citation_valid": 1,
+        "judge": null
+      }
+    },
+    {
+      "id": "V28",
+      "kind": "unanswerable",
+      "question": "自贡恐龙博物馆的门票多少钱？",
+      "expected_ids": [],
+      "hits": [
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.2757
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.2649
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.2583
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.2227
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.2174
+        }
+      ],
+      "naive": {
+        "answer": "根据提供的资料，我无法回答自贡恐龙博物馆的门票价格。资料内容是关于 RAG 技术原理和成都 AI 应用开发岗位的介绍，没有涉及自贡恐龙博物馆的门票信息。建议查询该博物馆官网或相关旅游平台获取准确票价。",
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": null
+      },
+      "guarded": {
+        "answer": "资料不足，无法回答：知识库中没有找到与问题相关的资料。",
+        "context_slice_ids": [],
+        "context_tokens": 0,
+        "truncated": false,
+        "llm_called": false,
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": null
+      }
+    },
+    {
+      "id": "V29",
+      "kind": "unanswerable",
+      "question": "Spring AI最新版本号是多少？",
+      "expected_ids": [],
+      "hits": [
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.5985
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.5106
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.4966
+        },
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.3822
+        },
+        {
+          "slice_id": "spring-ai.md-6",
+          "score": 0.3506
+        }
+      ],
+      "naive": {
+        "answer": "资料中没有提到 Spring AI 的最新版本号，因此无法根据提供的资料回答这个问题。建议查阅 Spring AI 官方文档或 Maven Central 获取最新版本信息。",
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": null
+      },
+      "guarded": {
+        "answer": "资料不足，无法回答。参考资料中未提及 Spring AI 的版本号信息。",
+        "context_slice_ids": [
+          "spring-ai.md-5"
+        ],
+        "context_tokens": 224,
+        "truncated": false,
+        "llm_called": true,
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": null
+      }
+    },
+    {
+      "id": "V30",
+      "kind": "unanswerable",
+      "question": "RAG默认切分窗口是多少token？",
+      "expected_ids": [],
+      "hits": [
+        {
+          "slice_id": "rag.md-2",
+          "score": 0.5249
+        },
+        {
+          "slice_id": "rag.md-4",
+          "score": 0.4961
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-1",
+          "score": 0.4749
+        },
+        {
+          "slice_id": "chengdu-ai-job.md-0",
+          "score": 0.4335
+        },
+        {
+          "slice_id": "spring-ai.md-5",
+          "score": 0.43
+        }
+      ],
+      "naive": {
+        "answer": "资料中没有提到 RAG 默认切分窗口的 token 数。资料只说明了 RAG 的流程包括“切分（chunking）：把长文档切成小片段”，但没有给出默认窗口大小。因此无法根据提供的资料回答这个问题。",
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": null
+      },
+      "guarded": {
+        "answer": "资料不足，无法回答：知识库中没有找到与问题相关的资料。",
+        "context_slice_ids": [],
+        "context_tokens": 0,
+        "truncated": false,
+        "llm_called": false,
+        "refused": true,
+        "rule_citation_valid": 0,
+        "judge": null
+      }
+    }
+  ]
+}

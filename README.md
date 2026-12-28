@@ -88,7 +88,7 @@
   - [x] ④ 检索评测：`labs/07-rag-eval/`（14 条评测集、Hit/Recall/MRR、200/30 vs 100/20 切分对比）
   - [x] ⑤ Qdrant 对比与学习流程：`labs/08-qdrant/`（本地内存 + Windows 真实服务端 v1.20.4、同 14 题评测与 payload 过滤，结果与 pgvector 一致）；详细流程见 `notes/向量库与检索.md` 第六节 6.1–6.9
   - [x] ⑥ 收口（已完成，详见「八、阶段二·深化」）
-- [ ] 阶段二继续：RAG 优化（⑦ 多格式解析、⑧ 重排、⑨ 查询优化、⑩ 生成质量与引用已完成；下一步 ⑪ 评测升级）
+- [x] 阶段二继续：RAG 优化（⑦–⑪ 已全部完成；下一步开始收官项目）
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -114,7 +114,8 @@ AI_LEARN_SELF/
 │   ├── 09-doc-parsing/  # 阶段二收官⑦：多格式文档解析与切分对比
 │   ├── 10-rerank/       # 阶段二收官⑧：Qdrant 召回 + bge-reranker 重排评测
 │   ├── 11-query-optimize/ # 阶段二收官⑨：Query Rewrite / Multi-Query / HyDE 查询优化对比
-│   └── 12-context-answer/ # 阶段二收官⑩：上下文构造、带引用回答与无答案兜底
+│   ├── 12-context-answer/ # 阶段二收官⑩：上下文构造、带引用回答与无答案兜底
+│   └── 13-eval-upgrade/ # 阶段二收官⑪：30 题评测集、LLM judge 答案指标与回归对比
 └── projects/            # 主项目（Java + Spring AI）
     └── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 主项目（/chat、流式、/chat/multi 多轮、/chat/tool 工具调用、/rag RAG）
 ```
@@ -208,7 +209,7 @@ git push
 - [x] ⑧ 重排 Rerank（召回 TopN → 精排 TopK，对比 Hit/Recall/MRR 与耗时；14 题实测 Hit@3 85.7% → 100%，Qdrant 约 16 ms、rerank API 约 628 ms）
 - [x] ⑨ 查询优化（query rewrite / multi-query / HyDE，对比效果与成本；14 题实测 Rewrite Hit@3 85.7%→92.9%，HyDE 100%，Multi-Query 无提升但耗时增加）
 - [x] ⑩ 生成质量、引用与上下文管理（引用追溯、无答案兜底、流式输出；`labs/12-context-answer/` 已验证阈值过滤/去重/token 预算/编号引用/两层拒答）
-- [ ] ⑪ 评测升级与回归（评测集扩到 30–50 条，检索 + 答案质量对比）
+- [x] ⑪ 评测升级与回归（30 题固定评测集 + 检索指标 + LLM judge 答案指标；naive vs guarded 实测 citation_correct 0 → 92%，`labs/13-eval-upgrade/`）
 - [ ] 收官项目：技术文档 RAG 知识库助手（设计 → 入库 → 检索问答 → 评测 → 工程化交付）
 
 ### 阶段三：生产化（第 6–8 周）
