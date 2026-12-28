@@ -52,7 +52,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - 仓库根 `.env`（**gitignored，绝不提交/不回显明文**）：`LLM_API_KEY`、`EMBEDDING_API_KEY`、`PG_JDBC_URL`、`PG_USER`、`PG_PASSWORD`。
   - `PG_JDBC_URL` 必须是 `jdbc:postgresql://host:5432/neondb?sslmode=require`，**不能**直接用 Neon 的 `postgresql://` 串，要删 `channel_binding=require`（pgjdbc 不认）。
 - 本机不需要 Docker / PostgreSQL / WSL（曾尝试装 WSL 失败：`wsl --install` 403，已放弃走云端库）。
-- Qdrant 服务端（可选，Qdrant 对比实验用）：`C:\Users\laiju\tools\qdrant\qdrant.exe`（v1.20.4，无 Docker 直接用 Windows 二进制）；要从 `C:\Users\laiju\tools\qdrant` 目录启动，数据落同目录 `storage`；HTTP 6333 / gRPC 6334，健康检查 `http://127.0.0.1:6333/healthz`；停止用 `Get-Process qdrant | Stop-Process`。脚本 `labs/08-qdrant/qdrant_demo.py --mode server` 连接；默认 `--mode local` 走内存模式不依赖服务端。
+- Qdrant 服务端（Qdrant 对比与学习用）：`C:\Users\laiju\tools\qdrant\qdrant.exe`（v1.20.4，无 Docker 直接用 Windows 二进制）；要从 `C:\Users\laiju\tools\qdrant` 目录启动，数据落同目录 `storage`；HTTP 6333 / gRPC 6334，健康检查 `http://127.0.0.1:6333/healthz`；停止用 `Get-Process qdrant | Stop-Process`。`qdrant_demo.py --mode server` 走正式 14 题对比；`qdrant_lesson.py --step 1..7 / --all` 是分步教学 demo，复用 `eval.py` 的外部 `bge-m3` embedding API 和 7 个真实切片（固定 server 模式）。
 - 网络：git 走 SSH `git@github.com:SchwarzerRammuse/AI_LEARN_SELF.git`（`~/.ssh/config` 走 ssh.github.com:443 + 代理 127.0.0.1:7897）；推送报 `kex_exchange_identification` 重试即可。
 
 ## 5. 约定（必须遵守）
