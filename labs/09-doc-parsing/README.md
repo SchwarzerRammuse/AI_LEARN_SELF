@@ -29,7 +29,7 @@ $py = "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe"
 & $py labs\09-doc-parsing\compare_chunking.py
 ```
 
-依赖：`python-docx`、`pypdf`、`beautifulsoup4`、`reportlab`（仅生成 PDF 样本用）。
+依赖：`python-docx`、`pypdf`、`beautifulsoup4`、`reportlab`（仅生成 PDF 样本用）、`tiktoken`（切分实验按 CL100K token 计数，和主项目 `TokenTextSplitter` 同一口径）。
 
 ## 统一结构
 
@@ -52,8 +52,8 @@ $py = "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe"
 - **DOCX**：标题样式被识别成 heading；表格按行转成 `字段 | 用途` 文本块。
 - **PDF**：按页提取文本，`page=1/2` 进入 metadata；页脚“内部资料 · 第 X 页”原样保留，说明真实项目还需要页眉页脚清洗规则。
 - **Markdown**：按 `##` 标题分段，每块带 heading。
-- **固定窗口切分**：会从句子中间切开，例如把“相似度检索”切成“相 / 索 -> 带引用回答”；结构化切分保持标题段落完整，并带 `heading` / `page` metadata。
-- 注意：`compare_chunking.py` 用字符窗口模拟固定 token 切分（不依赖 tiktoken），真实项目仍按 token 计数。
+- **固定 token 窗口切分**：用 `tiktoken` 的 `cl100k_base` 编码后按 80 token / overlap 15 硬切；实测会把中文从字符/句子中间切开（例如 `rag-guide.md` 第二块开头出现替换字符 `。`），且不保留 heading；结构化切分在 120 token 上限内按句子边界合并，保持标题段落完整，并带 `heading` / `page` metadata。
+- 注意：主项目 `TokenTextSplitter` 也是按 CL100K token 计数；这里用 Python `tiktoken` 对齐同一 tokenizer 口径。
 
 ## 下一步
 
