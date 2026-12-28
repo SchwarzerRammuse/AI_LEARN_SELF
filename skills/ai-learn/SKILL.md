@@ -21,7 +21,7 @@ notes/                    # YYYY-MM-DD.md 日志 + 概念专题（向量库与�
 labs/01-hello-llm ~ 05-react-agent  # Python 手写：裸 API / 多轮 / SSE / function calling / ReAct（全部完成）
 labs/06-vector-search/    # 阶段二深化①：手写 pgvector 检索（embed_query.py 调 bge-m3 + psycopg 直查 Neon；sql/ 对照）
 labs/07-rag-eval/         # 阶段二深化④：检索评测（14 条评测集、eval.py、eval_chunking.py、SplitChunks.java）
-labs/08-qdrant/           # 阶段二深化⑤：Qdrant 对比与学习流程（qdrant_demo.py 支持 --mode local / --mode server；流程见 notes 6.1–6.9）
+labs/08-qdrant/           # 阶段二深化⑤：Qdrant 对比与学习流程（qdrant_demo.py 正式实验；qdrant_lesson.py 分步教学；流程见 notes 6.1–6.9）
 projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0 + DeepSeek(OpenAI 兼容)
   ├── controller/  ChatController, ConversationController, ToolController, RagController
   ├── config/      ChatMemoryConfig

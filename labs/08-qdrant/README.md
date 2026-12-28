@@ -5,6 +5,7 @@
 ## 学习流程（建议按顺序复盘）
 
 > 完整讲解与自测题见 `notes/向量库与检索.md` 第六节 6.1–6.9；这里只列操作顺序。
+> 分步教学 demo：`labs/08-qdrant/qdrant_lesson.py`（独立 collection `rag_lesson_demo`，4 维玩具向量，不调用外部 embedding API；不会动 `rag_documents`）。
 
 1. **定位与环境**：启动 `qdrant.exe`，访问 `/healthz`、`/collections`，分清 local 内存模式和 server 服务端模式（见「环境说明」）。
 2. **数据模型**：看 collection 配置和一条 point 的 payload，理解 collection / point / vector / payload（见「概念对照」）。
@@ -50,6 +51,28 @@ cd C:\Users\laiju\tools\qdrant
 - 注意要从 `C:\Users\laiju\tools\qdrant` 目录启动，默认的 `storage`、`snapshots` 目录相对工作目录生成；换目录启动会生成到别处。
 
 ## 运行
+
+### 分步教学 demo（`qdrant_lesson.py`）
+
+按 6.1–6.7 逐步演示，每次只运行一小节；`--all` 一次跑完：
+
+```powershell
+cd C:\Users\laiju\Desktop\AI_LEARN
+& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs\08-qdrant\qdrant_lesson.py --step 1
+& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs\08-qdrant\qdrant_lesson.py --step 3
+& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs\08-qdrant\qdrant_lesson.py --all
+```
+
+- `--step 1`：healthz / collections（6.1）
+- `--step 2`：collection / point / vector / payload（6.2）
+- `--step 3`：create_collection / upsert / scroll / count / delete（6.3）
+- `--step 4`：query_points 玩具向量分数排序（6.4）
+- `--step 5`：Filter 过滤 + create_payload_index（6.5）
+- `--step 6`：hnsw_config + SearchParams（6.6）
+- `--step 7`：持久化检查（先 `--step 3` 建集合 → 重启 qdrant.exe → `--step 7`）
+- `--all`：顺序跑完 6.1–6.7；脚本只操作 `rag_lesson_demo`，不动 `rag_documents`。
+
+### 正式 14 题对比实验（`qdrant_demo.py`）
 
 ```powershell
 cd C:\Users\laiju\Desktop\AI_LEARN
