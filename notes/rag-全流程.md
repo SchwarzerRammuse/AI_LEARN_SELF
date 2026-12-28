@@ -66,3 +66,11 @@ load 资料库 → 每篇切成多个 chunk → 每个 chunk 向量化 → 存�
 - 建索引做一次，提问只向量化问题。
 - 切分器是代码组件，tokenizer 借的是模型规则（本地算法，不调模型）。
 - 内存 List 是向量库的教学版，向量数据库是生产版。
+
+## 七、多格式解析与切分优化（2026-12-28 实验：`labs/09-doc-parsing/`）
+
+- **统一解析结构**：`{source, type, title, blocks:[{heading, page, text}]}`；元数据只保留对过滤、引用追踪有用的字段（`source/type/page/heading/chunk_id`），`title/author` 可选。
+- **格式坑**：HTML 要去掉 nav/script/footer 等噪声；DOCX 要识别标题样式并处理表格；PDF 按页提取并保留页码，但页眉页脚/分页噪声需额外清洗；Markdown 保留标题层级，TXT 只能按空行分段。
+- **固定 token 切分 vs 结构化切分**：用 CL100K tokenizer（tiktoken）实测，固定 80/15 token 窗口会把句子和中文 token 从中间切断，且丢失 heading；结构化切分按标题/段落分组、超长按句子边界合并并限制在 120 token 内，metadata 完整。
+- **Parent-Child Chunk**：父块 = 章节/大段，子块 = 句子/小段；只对子块做向量索引和检索，命中子块后通过 `parent_id` 回填父块交给大模型，兼顾检索精度与上下文完整性。
+- **生产实现**：骨架与实验一致（格式路由 → 解析 → 清洗 → 结构化切分 → metadata），但实际用成熟库（Java 侧常见 Apache Tika / PDFBox / POI / jsoup；扫描 PDF 需 OCR），并补异步、重试、幂等、文件限制等工程化处理。
