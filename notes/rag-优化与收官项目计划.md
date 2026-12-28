@@ -74,6 +74,9 @@
 
 ## 二、收官项目：技术文档 RAG 知识库助手
 
+> **状态（2026-12-28）**：9.1–9.5 已全部完成，收官项目尚未开始写代码，当前停在 **P0 设计**之前。
+> **待确认**：项目位置二选一——建议新建 `projects/rag-knowledge-assistant/`（干净独立、适合作为简历作品）；备选并入 `projects/spring-ai-demo/`（复用已有接口，但需把 pgvector 切 Qdrant 并改造 `/rag/hybrid`）。确认后再开工。
+
 ### 定位与技术栈
 
 - **暂定名**：`rag-knowledge-assistant`（新项目，放在 `projects/rag-knowledge-assistant/`，或确认后决定是否并入 `spring-ai-demo`）
@@ -108,6 +111,7 @@
   - 验收：有一组可复现的指标数字和对比结论。
 - **P4 生产化与交付（1–2 天）**：Docker Compose、健康检查、日志、超时重试、README、架构图、演示脚本。
   - 验收：一条命令启动，按 demo 清单跑通完整链路。
+  - 注意：当前电脑未安装 Docker（见 `docs/environment.md`）；P4 前需确认是否安装 Docker Desktop（属于系统级软件，先征得同意），或先提供 Dockerfile / compose 文件 + 本地 PowerShell 启动脚本作为无 Docker 时的演示退路。
 
 ### 最终交付物
 

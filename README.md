@@ -67,7 +67,7 @@
 5. 暂不碰：模型训练、微调、论文、算法岗方向。
 6. **只要有修改就提交 git 并推送**：改完笔记、代码、配置，立刻提交，不攒着。
 
-## 四、当前进度（截至 2026-12-17）
+## 四、当前进度（截至 2026-12-28）
 
 - [x] 仓库初始化：README、目录结构、`.gitignore`
 - [x] 第 1 天：申请 DeepSeek API key，跑通第一次对话调用（`labs/01-hello-llm/chat.py`）
@@ -81,14 +81,17 @@
 - [x] RAG 最小闭环：`TokenTextSplitter` 切分 + `EmbeddingModel`（硅基流动 `BAAI/bge-m3`）+ 内存余弦检索 + 带引用回答（`/rag`，已实测：问题按语义命中对应知识库）
 - [x] RAG 进阶：接入框架 `VectorStore` 标准接口（`SimpleVectorStore` 内存实现），`RagService` 只依赖 `VectorStore`，为换真实向量库铺路
 - [x] RAG 接真实向量库：**Neon 云端 PostgreSQL + pgvector**（新加坡区免费档）。`spring-ai-starter-vector-store-pgvector` 自动配置 `PgVectorStore`，`RagService` 零改动；框架自动建表 `rag_documents`（`vector(1024)` + HNSW 索引）。已实测：写入 7 个切片、重启后数据仍在、相似度由 PG `<=>` 计算
-- [ ] 阶段二·深化：**向量库与检索（RAG-2）** 进行中 ← **当前重点**
+- [x] 阶段二·深化：**向量库与检索（RAG-2）** 已完成（①–⑥ 全部完成）
   - [x] ① 手写向量检索：`labs/06-vector-search/embed_query.py` 已跑通并理解原理（余弦距离 `<=>` 越小越相似、相似度 = 1 − 距离、ORDER BY 默认 ASC；参考结果 Top3 相似度 0.7484 / 0.5768 / 0.4026）
   - [x] ② 索引原理与调参：`labs/06-vector-search/bench_index.py`（HNSW 建索引 / `EXPLAIN ANALYZE` / `ef_search` 与 recall@10 实测）；参数结论与调参权衡见笔记 3.2
   - [x] ③ 元数据过滤 + 混合检索：`/rag?source=...`（`SearchRequest.filterExpression`）+ `/rag/hybrid`（关键词召回 + 向量召回 + RRF 融合），已实测
   - [x] ④ 检索评测：`labs/07-rag-eval/`（14 条评测集、Hit/Recall/MRR、200/30 vs 100/20 切分对比）
   - [x] ⑤ Qdrant 对比与学习流程：`labs/08-qdrant/`（本地内存 + Windows 真实服务端 v1.20.4、同 14 题评测与 payload 过滤，结果与 pgvector 一致）；详细流程见 `notes/向量库与检索.md` 第六节 6.1–6.9
   - [x] ⑥ 收口（已完成，详见「八、阶段二·深化」）
-- [x] 阶段二继续：RAG 优化（⑦–⑪ 已全部完成；下一步开始收官项目）
+- [x] 阶段二继续：RAG 优化（⑦–⑪ 已全部完成；实验在 `labs/09-doc-parsing/` ~ `labs/13-eval-upgrade/`）
+- [ ] 收官项目：技术文档 RAG 知识库助手（**待确认项目位置**：建议新建 `projects/rag-knowledge-assistant/`，备选并入 `spring-ai-demo`；尚未开始写代码）
+
+> **交接状态（2026-12-28）**：阶段二·深化 RAG-2 与收官 RAG 优化 9.1–9.5 均已收口并推送；下次从收官项目 **P0 设计**开始。换电脑继续前先 `git pull`，按 `docs/environment.md` 确认 Python / JDK / `.env`，并启动本机 Qdrant 服务端（`http://127.0.0.1:6333/healthz`）。
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 

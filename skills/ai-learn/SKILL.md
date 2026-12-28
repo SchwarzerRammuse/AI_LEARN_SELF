@@ -22,6 +22,11 @@ labs/01-hello-llm ~ 05-react-agent  # Python 手写：裸 API / 多轮 / SSE / f
 labs/06-vector-search/    # 阶段二深化①：手写 pgvector 检索（embed_query.py 调 bge-m3 + psycopg 直查 Neon；sql/ 对照）
 labs/07-rag-eval/         # 阶段二深化④：检索评测（14 条评测集、eval.py、eval_chunking.py、SplitChunks.java）
 labs/08-qdrant/           # 阶段二深化⑤：Qdrant 对比与学习（qdrant_demo.py 正式实验；01_env_check.py ~ 07_persistence.py 分步教学，公共 common.py；流程见 notes 6.1–6.9）
+labs/09-doc-parsing/      # 收官⑦：五格式解析、CL100K 切分对比、真实 Qdrant parent-child（集合 rag_parent_child_demo）
+labs/10-rerank/           # 收官⑧：bge-m3 召回 + bge-reranker-v2-m3 重排（集合 rag_rerank_demo，14 题对比）
+labs/11-query-optimize/   # 收官⑨：Query Rewrite / Multi-Query+RRF / HyDE（集合 rag_query_opt_demo，common.py 公共模块）
+labs/12-context-answer/   # 收官⑩：去重/阈值/token 预算上下文构造、编号引用、两层无答案兜底
+labs/13-eval-upgrade/     # 收官⑪：30 题评测集、LLM judge、naive vs guarded 回归报告（report-v2.json）
 projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0 + DeepSeek(OpenAI 兼容)
   ├── controller/  ChatController, ConversationController, ToolController, RagController
   ├── config/      ChatMemoryConfig
@@ -37,7 +42,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - `/rag?question=&source=`（切分 → bge-m3 向量化 → **PgVectorStore** 检索 top-3，可选 `metadata.source` 过滤 → 带【来源】回答）
 - `/rag/hybrid?question=&source=`（向量召回 + 关键词召回 + RRF 融合，返回 `hits` 明细）
 
-**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**阶段二·深化「向量库与检索（RAG-2）」已完成**（路线见 README 八）：① 手写向量检索、② HNSW 索引与调参、③ 元数据过滤 + 混合检索、④ 检索评测 `labs/07-rag-eval/`、⑤ Qdrant 对比 `labs/08-qdrant/`（内存 + 真实 Windows 服务端；学习流程见 `notes/向量库与检索.md` 6.1–6.9）、⑥ 收口（面试口径见 notes 第七节）均已完成。**下一阶段：收官项目**：RAG 优化 9.1–9.5 已全部完成（详见 `notes/rag-优化与收官项目计划.md` 与 `notes/rag-全流程.md` 第七至十一节），下一步开始 Java + Spring AI 技术文档 RAG 知识库助手设计。
+**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**阶段二·深化「向量库与检索（RAG-2）」已完成**（路线见 README 八）：① 手写向量检索、② HNSW 索引与调参、③ 元数据过滤 + 混合检索、④ 检索评测 `labs/07-rag-eval/`、⑤ Qdrant 对比 `labs/08-qdrant/`（内存 + 真实 Windows 服务端；学习流程见 `notes/向量库与检索.md` 6.1–6.9）、⑥ 收口（面试口径见 notes 第七节）均已完成。**收官 RAG 优化 9.1–9.5 也已完成**（`labs/09-doc-parsing/` ~ `labs/13-eval-upgrade/`，详见 `notes/rag-优化与收官项目计划.md` 与 `notes/rag-全流程.md` 第七至十一节）。**下一步：收官项目 P0 设计**（技术文档 RAG 知识库助手，Java + Spring AI + Qdrant；项目位置待确认，建议新建 `projects/rag-knowledge-assistant/`）。
 
 ## 3. 技术要点（速记）
 - 模型两套：chat = DeepSeek `https://api.deepseek.com` / `deepseek-chat`；embedding = 硅基流动 `https://api.siliconflow.cn/v1` / `BAAI/bge-m3`（**1024 维**，免费）。DeepSeek 无 embedding 接口。
