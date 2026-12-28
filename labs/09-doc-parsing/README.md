@@ -54,9 +54,13 @@ $py = "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe"
 - **DOCX**：标题样式被识别成 heading；表格按行转成 `字段 | 用途` 文本块。
 - **PDF**：按页提取文本，`page=1/2` 进入 metadata；页脚“内部资料 · 第 X 页”已用 `clean_pdf_lines()` 按页码行规则清理；生产环境更稳的是跨页重复行识别 + 可配置正则。
 - **Markdown**：按 `##` 标题分段，每块带 heading。
-- **固定 token 窗口切分**：用 `tiktoken` 的 `cl100k_base` 编码后按 80 token / overlap 15 硬切；实测会把中文从字符/句子中间切开（例如 `rag-guide.md` 第二块开头出现替换字符 `。`），且不保留 heading；结构化切分在 120 token 上限内按句子边界合并，保持标题段落完整，并带 `heading` / `page` metadata。
+- **固定 token 窗口切分**：用 `tiktoken` 的 `cl100k_base` 编码后按 80 token / overlap 15 硬切；实测会把中文从字符/句子中间切开（例如 `rag-guide.md` 第二块开头出现替换字符 U+FFFD ``），且不保留 heading；结构化切分在 120 token 上限内按句子边界合并，保持标题段落完整，并带 `heading` / `page` metadata。
 - 注意：主项目 `TokenTextSplitter` 也是按 CL100K token 计数；这里用 Python `tiktoken` 对齐同一 tokenizer 口径。
 - **Parent-Child Chunk**：`rag-guide.md` 拆出 3 个父块（章节）和 6 个子块（句子边界合并、≤50 token），子块调 bge-m3 向量化后写入 Qdrant 独立集合 `rag_parent_child_demo`（payload 带 `parent_id`）；问题「切分时要注意什么？」通过 `query_points` 命中子块 `2-0`（score 0.7471），再按 `parent_id` 回填父块 `切分注意事项`。父块暂存本地字典，生产一般放关系库/文档表。
+
+## 验收
+
+已通过（2026-12-28）：能解释统一 `blocks + metadata` 的意义、固定 token 与结构化切分的差异及固定窗口出现替换字符 U+FFFD `` 的原因、Parent-Child 的存储/回填链路。
 
 ## 下一步
 

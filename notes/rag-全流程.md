@@ -74,6 +74,7 @@ load 资料库 → 每篇切成多个 chunk → 每个 chunk 向量化 → 存�
 - **固定 token 切分 vs 结构化切分**：用 CL100K tokenizer（tiktoken）实测，固定 80/15 token 窗口会把句子和中文 token 从中间切断，且丢失 heading；结构化切分按标题/段落分组、超长按句子边界合并并限制在 120 token 内，metadata 完整。
 - **Parent-Child Chunk**：父块 = 章节/大段，子块 = 按句子边界合并且受 50 token 上限约束；只对子块做向量索引，写入 Qdrant 集合 `rag_parent_child_demo`，payload 带 `parent_id`；`query_points` 命中子块后通过 `parent_id` 回填父块交给大模型，兼顾检索精度与上下文完整性。父块生产一般放关系库/文档表。
 - **生产实现**：骨架与实验一致（格式路由 → 解析 → 清洗 → 结构化切分 → metadata），但实际用成熟库（Java 侧常见 Apache Tika / PDFBox / POI / jsoup；扫描 PDF 需 OCR），并补异步、重试、幂等、文件限制等工程化处理。
+- **验收结论（9.1 已通过）**：统一 `blocks + metadata` 是为了后续切分/向量化/过滤/引用共用一套处理链路并保留结构信息；固定 token 窗口会在任意 token 边界切断句子甚至中文字符（产生替换字符 U+FFFD ``），适合作为基线或严格控长场景，正式文档优先结构化切分；Parent-Child 只索引子块，payload 存 `child_id` / `parent_id` / `heading` / `text` / `source`，命中后按 `parent_id` 回填父块（父块正文放关系库/文档表，不存向量库）。
 
 ## 八、重排 Rerank（2026-12-28 实验：`labs/10-rerank/`）
 

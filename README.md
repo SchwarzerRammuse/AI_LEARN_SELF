@@ -87,8 +87,8 @@
   - [x] ③ 元数据过滤 + 混合检索：`/rag?source=...`（`SearchRequest.filterExpression`）+ `/rag/hybrid`（关键词召回 + 向量召回 + RRF 融合），已实测
   - [x] ④ 检索评测：`labs/07-rag-eval/`（14 条评测集、Hit/Recall/MRR、200/30 vs 100/20 切分对比）
   - [x] ⑤ Qdrant 对比与学习流程：`labs/08-qdrant/`（本地内存 + Windows 真实服务端 v1.20.4、同 14 题评测与 payload 过滤，结果与 pgvector 一致）；详细流程见 `notes/向量库与检索.md` 第六节 6.1–6.9
-  - [ ] ⑥ 收口（详见「八、阶段二·深化」）
-- [ ] 阶段二继续：RAG 优化（重排 / 多格式文档）
+  - [x] ⑥ 收口（已完成，详见「八、阶段二·深化」）
+- [ ] 阶段二继续：RAG 优化（⑦ 多格式解析已完成；下一步 ⑧ 重排）
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -202,7 +202,7 @@ git push
 
 ### 阶段二·收官：RAG 优化与综合项目（详细计划见 `notes/rag-优化与收官项目计划.md`）
 
-- [ ] ⑦ 多格式文档解析与切分优化（md / txt / html / pdf / docx → 统一切片 + metadata）
+- [x] ⑦ 多格式文档解析与切分优化（md / txt / html / pdf / docx → 统一切片 + metadata；含 PDF 页码页脚清洗、token 级切分对比、真实 Qdrant parent-child 检索）
 - [ ] ⑧ 重排 Rerank（召回 TopN → 精排 TopK，对比 Hit/Recall/MRR 与耗时）
 - [ ] ⑨ 查询优化（query rewrite / multi-query / HyDE，对比效果与成本）
 - [ ] ⑩ 生成质量、引用与上下文管理（引用追溯、无答案兜底、流式输出）
