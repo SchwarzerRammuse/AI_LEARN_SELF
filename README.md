@@ -195,7 +195,7 @@ git push
     6. **索引与调参**：HNSW `m` / `ef_construct` / `hnsw_ef`；`full_scan_threshold` 小数据全量扫描；`on_disk` / 量化概念
     7. **持久化、接入与选型**：重启后 `storage` 仍有 7 条；snapshots；Spring AI `QdrantVectorStore` 与主项目切换点；什么时候选 Qdrant
   - 验收：能答出 `notes/向量库与检索.md` 6.9 的 8 道自测题，再进入 ⑥ 收口
-- [ ] ⑥ 收口（0.5 天）：能用自己的话讲清 pgvector 定位与边界、索引调参、过滤与混合检索、评测方法、何时换库
+- [x] ⑥ 收口（已完成）：能用自己的话讲清 pgvector 定位与边界、HNSW 索引调参、payload 过滤与索引、混合检索、评测方法、何时换 Qdrant，以及主项目切换步骤与 `/rag/hybrid` 额外改造点
 
 ### 阶段三：生产化（第 6–8 周）
 
