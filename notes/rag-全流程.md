@@ -74,3 +74,10 @@ load 资料库 → 每篇切成多个 chunk → 每个 chunk 向量化 → 存�
 - **固定 token 切分 vs 结构化切分**：用 CL100K tokenizer（tiktoken）实测，固定 80/15 token 窗口会把句子和中文 token 从中间切断，且丢失 heading；结构化切分按标题/段落分组、超长按句子边界合并并限制在 120 token 内，metadata 完整。
 - **Parent-Child Chunk**：父块 = 章节/大段，子块 = 按句子边界合并且受 50 token 上限约束；只对子块做向量索引，写入 Qdrant 集合 `rag_parent_child_demo`，payload 带 `parent_id`；`query_points` 命中子块后通过 `parent_id` 回填父块交给大模型，兼顾检索精度与上下文完整性。父块生产一般放关系库/文档表。
 - **生产实现**：骨架与实验一致（格式路由 → 解析 → 清洗 → 结构化切分 → metadata），但实际用成熟库（Java 侧常见 Apache Tika / PDFBox / POI / jsoup；扫描 PDF 需 OCR），并补异步、重试、幂等、文件限制等工程化处理。
+
+## 八、重排 Rerank（2026-12-28 实验：`labs/10-rerank/`）
+
+- **召回 vs 精排**：bi-encoder 向量召回快，负责找候选；cross-encoder rerank 把问题和候选文档一起打分，精度更高但慢、贵。常见流程：召回 Top20–50 → rerank → Top3–5 给大模型。
+- **实验链路**：7 个真实切片写入 Qdrant 集合 `rag_rerank_demo` → 14 题 `query_points` 召回 → 候选文本调用 `BAAI/bge-reranker-v2-m3` `/rerank` 重排。
+- **实测**：无 rerank Hit@3 85.7% / MRR@3 0.786，有 rerank Hit@3 100% / MRR@3 0.893；Q12 `@Tool` 从 Top3 外变 Top1，Q07 检索步骤从 Top3 外变第 2。耗时：Qdrant 约 16 ms，rerank API 约 628 ms。
+- **取舍**：rerank 能修向量召回难例，但增加外部调用延迟和成本；延迟敏感场景要控制候选数量，并做评测确认收益。
