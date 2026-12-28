@@ -89,9 +89,9 @@
   - [x] ⑤ Qdrant 对比与学习流程：`labs/08-qdrant/`（本地内存 + Windows 真实服务端 v1.20.4、同 14 题评测与 payload 过滤，结果与 pgvector 一致）；详细流程见 `notes/向量库与检索.md` 第六节 6.1–6.9
   - [x] ⑥ 收口（已完成，详见「八、阶段二·深化」）
 - [x] 阶段二继续：RAG 优化（⑦–⑪ 已全部完成；实验在 `labs/09-doc-parsing/` ~ `labs/13-eval-upgrade/`）
-- [ ] 收官项目：技术文档 RAG 知识库助手（**待确认项目位置**：建议新建 `projects/rag-knowledge-assistant/`，备选并入 `spring-ai-demo`；尚未开始写代码）
+- [ ] 收官项目：群聊 RAG 知识库与群友陪聊助手 `projects/group-chat-rag/`（本地 Markdown 群聊导入 → 会话切分 → Qdrant → rerank → 带引用问答 / 群友人设陪聊 → 本地 Web GUI → 评测；**待确认 Markdown 样本格式与 GUI 方案，尚未开始写代码**）
 
-> **交接状态（2026-12-28）**：阶段二·深化 RAG-2 与收官 RAG 优化 9.1–9.5 均已收口并推送；下次从收官项目 **P0 设计**开始。换电脑继续前先 `git pull`，按 `docs/environment.md` 确认 Python / JDK / `.env`，并启动本机 Qdrant 服务端（`http://127.0.0.1:6333/healthz`）。
+> **交接状态（2026-12-28）**：阶段二·深化 RAG-2 与收官 RAG 优化 9.1–9.5 均已收口并推送；收官项目方向定为**群聊 RAG 知识库与群友陪聊助手**（`projects/group-chat-rag/`，本地 Markdown 群聊数据，个人/群友消遣用），下次从 **P0 设计**开始。换电脑继续前先 `git pull`，按 `docs/environment.md` 确认 Python / JDK / `.env`，并启动本机 Qdrant 服务端（`http://127.0.0.1:6333/healthz`）。
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 

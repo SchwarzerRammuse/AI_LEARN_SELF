@@ -72,57 +72,60 @@
 - **验收**
   - 能解释指标局限，能拿出一次改动前后的数字对比。
 
-## 二、收官项目：技术文档 RAG 知识库助手
+## 二、收官项目：群聊 RAG 知识库与群友陪聊助手
 
-> **状态（2026-12-28）**：9.1–9.5 已全部完成，收官项目尚未开始写代码，当前停在 **P0 设计**之前。
-> **待确认**：项目位置二选一——建议新建 `projects/rag-knowledge-assistant/`（干净独立、适合作为简历作品）；备选并入 `projects/spring-ai-demo/`（复用已有接口，但需把 pgvector 切 Qdrant 并改造 `/rag/hybrid`）。确认后再开工。
+> **状态（2026-12-28）**：9.1–9.5 已全部完成；方向已定为个人/群友消遣用的**群聊记录 RAG + 群友人设陪聊**，数据来源是用户本地软件把微信/QQ 群聊导出的 Markdown。项目尚未开始写代码，下一步 P0 设计。
+> **待确认**：① Markdown 聊天记录的实际格式（需要 1 份样本）；② GUI 是否用本地 Web 页面（默认推荐）；③ 功能是否按“知识问答 + 群友人设陪聊”都做（默认两者都做，先问答后人设）。
 
 ### 定位与技术栈
 
-- **暂定名**：`rag-knowledge-assistant`（新项目，放在 `projects/rag-knowledge-assistant/`，或确认后决定是否并入 `spring-ai-demo`）
-- **技术栈**：Java 25 + Spring Boot 4.x + Spring AI 2.x + Qdrant + `BAAI/bge-m3`（硅基流动）+ rerank API + Docker Compose
-- **目标**：做一个能演示、能评测、能讲清取舍的完整 RAG 应用，而不是一次性 demo。
+- **项目名**：`group-chat-rag`（新项目，放在 `projects/group-chat-rag/`，独立于 `spring-ai-demo`）
+- **技术栈**：Java 25 + Spring Boot 4.x + Spring AI 2.x + Qdrant + `BAAI/bge-m3`（硅基流动）+ rerank API + 本地 Web GUI + SSE
+- **数据规模**：微信/QQ 群聊导出的 Markdown，单群数万条消息、多个群；本地软件导出，隐私不作为阻塞项，但真实群聊文件仍放 `data/raw/` 并 gitignore，仓库只提交合成/脱敏样本
+- **目标**：做一个能导入大量群聊、能问答、能按群友人设聊天、能评测、能讲清取舍的完整项目，而不是一次性 demo。
 
 ### MVP 功能范围
 
-1. 文档导入：支持 Markdown / TXT / HTML / PDF / DOCX；
-2. 处理链路：解析 → 结构化切分 → embedding → 写入 Qdrant，payload 带 `source` / `type` / `page` / `heading`；
-3. 检索：向量召回 TopN + payload filter（按来源/类型）+ rerank TopK；
-4. 问答：带引用回答、资料不足兜底、SSE 流式输出；
-5. 评测：30–50 题评测集，Hit/Recall/MRR + rerank 前后对比 + 答案抽检；
-6. 工程化：配置化、异常/重试/超时、日志、Docker Compose、README、架构图、API 示例。
+1. 聊天解析：解析导出 Markdown → `ChatMessage {id, group, sender, time, text, reply_to?}`，兼容多行消息与常见 `时间 发送人：内容` 格式；
+2. 会话切分：按时间间隔（如 30 分钟无消息）/日期切会话，再在会话内按 token 预算合并成切片；保留 `speakers`、`start_time`、`end_time`、`message_ids`、`source_file`；
+3. 入库：hash 去重 + 增量导入，批量 embedding，写入 Qdrant 集合 `chat_chunks`，payload 支持按 `group` / `sender` / 时间过滤；
+4. 检索：默认按群过滤 + 向量召回 TopN + payload filter + rerank TopK；群聊昵称/专名较多时再加关键词或混合检索；
+5. 知识问答：基于检索到的聊天记录回答，标注引用 `[日期 发送人]` 并可展开原消息；资料不足时明确说“群里没聊过/资料不足”，SSE 流式输出；
+6. 群友人设陪聊：从某成员历史发言生成风格画像（口头禅、语气、关注话题），回答时组合“人设 prompt + 检索到的群聊记忆 + 最近对话”，明确标注“AI 模拟”，仅本地个人/群友消遣；
+7. 评测：30–50 题群聊事实题（谁说过、何时决定、某事的来龙去脉）+ 无答案题，跑 Hit/Recall/MRR、引用正确率、拒答率、人设抽检；
+8. 工程化：配置化、异常/重试/超时、导入进度日志、本地 Web GUI、README、架构图、API 示例；Docker 作为 P4 可选项（本机未安装 Docker）。
 
 ### 可选进阶（时间允许再做）
 
-- 混合检索：稀疏向量/关键词 + RRF（Qdrant 或应用层）；
-- 多轮对话 query 改写；
-- 文档增量更新、删除、重建索引；
-- 简单 Web UI；
-- Qdrant snapshot 备份演示。
+- 混合检索：关键词 / 稀疏向量 + 向量 + RRF（处理群昵称、专有名词）；
+- 多轮陪聊的 query 改写（“他上次说的那个”补全指代）；
+- 增量导入、删除某个群/成员、重建索引；
+- Qdrant snapshot 备份演示；
+- 群成员风格画像可视化 / 表情包统计等趣味功能。
 
 ### 实施阶段
 
-- **P0 设计（0.5–1 天）**：需求、架构图、接口、数据模型、目录骨架、README；确定测试文档集（3–5 篇不同格式）。
-- **P1 入库（1–2 天）**：解析器、切分器、embedding、Qdrant collection/upsert、文档列表/删除接口。
-  - 验收：上传 3 种不同格式后能查到对应切片。
-- **P2 检索与问答（1–2 天）**：payload filter + 向量召回 + rerank + prompt/引用 + SSE。
-  - 验收：curl 或页面能回答问题并给出正确来源。
-- **P3 评测与优化（1–2 天）**：30–50 题评测、脚本/报告、对比 rerank/切分/过滤策略。
-  - 验收：有一组可复现的指标数字和对比结论。
-- **P4 生产化与交付（1–2 天）**：Docker Compose、健康检查、日志、超时重试、README、架构图、演示脚本。
-  - 验收：一条命令启动，按 demo 清单跑通完整链路。
-  - 注意：当前电脑未安装 Docker（见 `docs/environment.md`）；P4 前需确认是否安装 Docker Desktop（属于系统级软件，先征得同意），或先提供 Dockerfile / compose 文件 + 本地 PowerShell 启动脚本作为无 Docker 时的演示退路。
+- **P0 设计（0.5–1 天）**：确认导出 Markdown 样本格式、需求、架构图、接口、数据模型、目录骨架、README；准备 1 份合成/脱敏示例群聊 + 真实群聊本地导入目录约定（`data/raw/` gitignored）。
+- **P1 入库（1–2 天）**：Markdown 聊天解析器、会话切分、hash 去重、批量 embedding、Qdrant `chat_chunks` 集合/upsert、群组/导入状态接口；大批量导入做流式读取与批次进度日志。
+  - 验收：导入一个真实大群（数万条消息）和一份样本群，能按群/发送人/时间查回原始聊天片段，重复导入不产生重复点。
+- **P2 检索与问答（1–2 天）**：按群 payload filter + 向量召回 + rerank + 带聊天记录引用的严格 prompt + 无答案拒答 + SSE；本地 Web GUI 聊天气泡与引用展开。
+  - 验收：浏览器里选群提问，回答带 `[日期 发送人]` 引用且可展开核对；群里没聊过的问题会拒答。
+- **P3 群友人设陪聊 + 评测（1–2 天）**：成员风格画像（从历史发言总结口头禅/语气/关注点）+ 人设模式 prompt + 最近对话记忆；构造 30–50 题评测集（事实/跨片段/无答案）+ 回归报告。
+  - 验收：能选择某群友以“AI 模拟”身份聊天；事实问答评测有可复现指标与对比结论。
+- **P4 工程化与交付（1–2 天）**：配置化、健康检查、日志、超时重试、README、架构图、演示脚本；Dockerfile / compose 作为可选交付。
+  - 验收：按 README 步骤本地启动并跑通“导入 → 问答 → 人设聊天 → 评测”演示清单。
+  - 注意：当前电脑未安装 Docker（见 `docs/environment.md`）；P4 前需确认是否安装 Docker Desktop（属于系统级软件，先征得同意），或提供 Dockerfile / compose 文件 + 本地 PowerShell 启动脚本作为无 Docker 时的演示退路。
 
 ### 最终交付物
 
-- 可运行项目 + Docker Compose；
-- README：架构、启动、接口、配置、设计取舍、已知限制；
-- 评测报告：数据、指标、改动前后对比；
-- 演示脚本 / curl 示例 / 截图；
-- 能讲清 3 分钟项目介绍和常见追问（为什么选 Qdrant、为什么加 rerank、怎么评测、怎么防幻觉、怎么扩展）。
+- 可运行项目（本地启动脚本 + 可选 Docker Compose）；
+- README：架构、启动、接口、配置、导入说明、设计取舍、已知限制；
+- 评测报告：30–50 题群聊评测集、检索 + 引用 + 拒答指标、改动前后对比；
+- 演示脚本 / curl 示例 / GUI 截图；
+- 能讲清 3 分钟项目介绍和常见追问（为什么 Qdrant、为什么 rerank、群聊怎么切分、怎么防幻觉、怎么做人设但不冒充真人、怎么扩展）。
 
 ### 约定
 
 - 每节/每阶段改完同步更新 md 并 commit/push；
-- `.env` / API key 不提交、不回显；
+- `.env` / API key、真实群聊原文不提交、不回显；
 - 用 AI 辅助写代码，但关键链路、参数和评测数字必须自己验证并讲得清。
