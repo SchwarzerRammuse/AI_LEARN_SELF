@@ -88,7 +88,7 @@
   - [x] ④ 检索评测：`labs/07-rag-eval/`（14 条评测集、Hit/Recall/MRR、200/30 vs 100/20 切分对比）
   - [x] ⑤ Qdrant 对比与学习流程：`labs/08-qdrant/`（本地内存 + Windows 真实服务端 v1.20.4、同 14 题评测与 payload 过滤，结果与 pgvector 一致）；详细流程见 `notes/向量库与检索.md` 第六节 6.1–6.9
   - [x] ⑥ 收口（已完成，详见「八、阶段二·深化」）
-- [ ] 阶段二继续：RAG 优化（⑦ 多格式解析、⑧ 重排、⑨ 查询优化已完成；下一步 ⑩ 生成质量与引用）
+- [ ] 阶段二继续：RAG 优化（⑦ 多格式解析、⑧ 重排、⑨ 查询优化已完成；⑩ 生成质量与引用实验已跑，待验收；下一步 ⑪ 评测升级）
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -113,7 +113,8 @@ AI_LEARN_SELF/
 │   ├── 08-qdrant/       # 阶段二深化⑤：Qdrant 对比 + 6.1–6.7 分步教学脚本
 │   ├── 09-doc-parsing/  # 阶段二收官⑦：多格式文档解析与切分对比
 │   ├── 10-rerank/       # 阶段二收官⑧：Qdrant 召回 + bge-reranker 重排评测
-│   └── 11-query-optimize/ # 阶段二收官⑨：Query Rewrite / Multi-Query / HyDE 查询优化对比
+│   ├── 11-query-optimize/ # 阶段二收官⑨：Query Rewrite / Multi-Query / HyDE 查询优化对比
+│   └── 12-context-answer/ # 阶段二收官⑩：上下文构造、带引用回答与无答案兜底
 └── projects/            # 主项目（Java + Spring AI）
     └── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 主项目（/chat、流式、/chat/multi 多轮、/chat/tool 工具调用、/rag RAG）
 ```
