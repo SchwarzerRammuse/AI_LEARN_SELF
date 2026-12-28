@@ -54,7 +54,10 @@ $py = "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe"
 
 结论：rerank 在这个小评测集上把 Hit@3 从 85.7% 提到 100%，但查询延迟从约 16 ms 增加到约 628 ms 量级；生产要权衡召回质量、延迟和成本，并保证 rerank 的候选数量合理。
 
+## 验收
+
+已通过（2026-12-28）：能解释 bi-encoder 与 cross-encoder 的结构/快慢原因、`召回 TopN → rerank → TopK` 两阶段漏斗，以及 rerank 的收益、延迟和适用场景。注意 rerank 本身不能救回未被召回进候选池的文档，只能重排已有候选。
+
 ## 下一步
 
-- 验收问题：为什么需要 rerank、它和 embedding 检索的区别、何时值得加；
-- 继续 9.3 查询优化（query rewrite / multi-query / HyDE）。
+- 进入 9.3 查询优化（query rewrite / multi-query / HyDE）。

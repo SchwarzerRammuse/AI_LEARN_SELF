@@ -82,3 +82,4 @@ load 资料库 → 每篇切成多个 chunk → 每个 chunk 向量化 → 存�
 - **实验链路**：7 个真实切片写入 Qdrant 集合 `rag_rerank_demo` → 14 题 `query_points` 召回 → 候选文本调用 `BAAI/bge-reranker-v2-m3` `/rerank` 重排。
 - **实测**：无 rerank Hit@3 85.7% / MRR@3 0.786，有 rerank Hit@3 100% / MRR@3 0.893；Q12 `@Tool` 从 Top3 外变 Top1，Q07 检索步骤从 Top3 外变第 2。耗时：Qdrant 约 16 ms，rerank API 约 628 ms。
 - **取舍**：rerank 能修向量召回难例，但增加外部调用延迟和成本；延迟敏感场景要控制候选数量，并做评测确认收益。
+- **验收结论（9.2 已通过）**：bi-encoder 分开编码问题与文档，文档向量可预计算，查询只做一次向量编码 + ANN 检索，快但只有粗粒度向量相似度；cross-encoder 把问题与候选原文拼在一起逐 token 交互打分，不能预计算文档表示，每个候选都要推理，慢但更准。生产用「召回 TopN（20–50）→ rerank → TopK（3–5）」漏斗；rerank 只能重排召回池内的候选，救不回未召回的文档；是否值得加看精度收益是否覆盖额外延迟与成本。
