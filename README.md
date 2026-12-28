@@ -185,7 +185,7 @@ git push
 - [x] ④ 检索评测（1–1.5 天）：14 条评测集（7 切片 × 每片 2 题），脚本算 Hit@k / Recall@k / MRR@k；对比 topK=3/5、切分参数 200/30 vs 100/20。产物：`labs/07-rag-eval/`
 - [x] ⑤ 换专用向量库 Qdrant 对比（实验已完成；按下面 Qdrant 学习流程复盘）
   - 实验：`labs/08-qdrant/qdrant_demo.py` 支持内存模式与真实 Qdrant 服务端模式（本机 `C:\Users\laiju\tools\qdrant\qdrant.exe` v1.20.4，6333 端口，数据持久化到 `storage`）；同一批 7 切片 + 14 题评测指标与 pgvector 一致
-  - 分步教学 demo：`labs/08-qdrant/qdrant_lesson.py`（`--step 1..7` / `--all`，复用外部 `bge-m3` embedding API + `chunks_200_30.json` 7 个真实切片，1024 维；独立 collection `rag_lesson_demo`，不动 `rag_documents`）
+  - 分步教学脚本：`labs/08-qdrant/01_env_check.py` ~ `07_persistence.py`（每个脚本聚焦 6.1–6.7 的一小节，公共逻辑在 `common.py`；复用外部 `bge-m3` embedding API + `chunks_200_30.json` 7 个真实切片，1024 维；独立 collection `rag_lesson_demo`，不动 `rag_documents`）
   - Qdrant 学习流程（详细说明见 `notes/向量库与检索.md` 6.1–6.9）：
     1. **定位与环境**：独立向量库服务 vs pgvector；HTTP 6333 / gRPC 6334；healthz；local 内存模式 vs server 服务端模式；storage 目录与启停
     2. **数据模型**：collection / point / vector / payload；point id 整数或 UUID；`Distance.COSINE` 分数越大越近

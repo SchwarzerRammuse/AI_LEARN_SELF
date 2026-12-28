@@ -5,7 +5,7 @@
 ## 学习流程（建议按顺序复盘）
 
 > 完整讲解与自测题见 `notes/向量库与检索.md` 第六节 6.1–6.9；这里只列操作顺序。
-> 分步教学 demo：`labs/08-qdrant/qdrant_lesson.py`（独立 collection `rag_lesson_demo`，复用 `labs/07-rag-eval/eval.py` 的外部 `bge-m3` embedding API 和 7 个真实切片，1024 维；不会动 `rag_documents`）。
+> 分步教学脚本：`labs/08-qdrant/` 下 `01_env_check.py` ~ `07_persistence.py`，每个脚本只演示 6.1–6.7 中的一小节；公共的连接/重置/向量化逻辑放在 `common.py`。同样复用外部 `bge-m3` embedding API 和 7 个真实切片（1024 维），不会动 `rag_documents`。
 
 1. **定位与环境**：启动 `qdrant.exe`，访问 `/healthz`、`/collections`，分清 local 内存模式和 server 服务端模式（见「环境说明」）。
 2. **数据模型**：看 collection 配置和一条 point 的 payload，理解 collection / point / vector / payload（见「概念对照」）。
@@ -52,25 +52,31 @@ cd C:\Users\laiju\tools\qdrant
 
 ## 运行
 
-### 分步教学 demo（`qdrant_lesson.py`）
+### 分步教学脚本（6.1–6.7，每个脚本只做一件事）
 
-按 6.1–6.7 逐步演示，每次只运行一小节；`--all` 一次跑完：
+按 6.1–6.7 拆成 7 个独立脚本，公共逻辑在 `common.py`（连接、重置 `rag_lesson_demo`、调 bge-m3 向量化 7 个真实切片）：
+
+| 小节 | 脚本 | 演示内容 |
+|---|---|---|
+| 6.1 | `01_env_check.py` | healthz / collections / 外部 embedding 配置检查 |
+| 6.2 | `02_data_model.py` | collection / point / vector / payload 结构 |
+| 6.3 | `03_basic_ops.py` | create_collection / upsert / scroll / count / delete |
+| 6.4 | `04_vector_search.py` | `query_points` 用真实 bge-m3 向量做 Top-3 检索 |
+| 6.5 | `05_payload_filter.py` | `Filter` 按 `source` 过滤 + `create_payload_index` |
+| 6.6 | `06_hnsw_config.py` | `hnsw_config` + `SearchParams(hnsw_ef=64)` |
+| 6.7 | `07_persistence.py` | 重启 Qdrant 后检查 `rag_lesson_demo` 是否仍在 |
 
 ```powershell
 cd C:\Users\laiju\Desktop\AI_LEARN
-& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs\08-qdrant\qdrant_lesson.py --step 1
-& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs\08-qdrant\qdrant_lesson.py --step 3
-& "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe" labs\08-qdrant\qdrant_lesson.py --all
+$py = "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe"
+
+& $py labs\08-qdrant\01_env_check.py
+& $py labs\08-qdrant\04_vector_search.py
+& $py labs\08-qdrant\05_payload_filter.py
 ```
 
-- `--step 1`：healthz / collections（6.1）
-- `--step 2`：collection / point / vector / payload（6.2）
-- `--step 3`：create_collection / upsert / scroll / count / delete（6.3）
-- `--step 4`：query_points 用真实 bge-m3 向量做相似度排序（6.4）
-- `--step 5`：Filter 过滤 + create_payload_index（6.5）
-- `--step 6`：hnsw_config + SearchParams（6.6）
-- `--step 7`：持久化检查（先 `--step 3` 建集合 → 重启 qdrant.exe → `--step 7`）
-- `--all`：顺序跑完 6.1–6.7；脚本只操作 `rag_lesson_demo`，不动 `rag_documents`。
+- `02`–`06` 每次运行会重建教学集合 `rag_lesson_demo`（重新调用外部 bge-m3 向量化 7 个真实切片），只动教学集合，不动正式 `rag_documents`。
+- `07_persistence.py` 只做检查：先跑 `02`/`03` 建好集合 → 重启 `qdrant.exe` → 再跑 `07`。
 
 ### 正式 14 题对比实验（`qdrant_demo.py`）
 
