@@ -52,7 +52,7 @@ $py = "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe"
 
 - **HTML**：`nav` / `script` / `footer` 被清理，只剩正文；heading 保留为 `RAG 常见问题 > 为什么需要混合检索`。
 - **DOCX**：标题样式被识别成 heading；表格按行转成 `字段 | 用途` 文本块。
-- **PDF**：按页提取文本，`page=1/2` 进入 metadata；页脚“内部资料 · 第 X 页”原样保留，说明真实项目还需要页眉页脚清洗规则。
+- **PDF**：按页提取文本，`page=1/2` 进入 metadata；页脚“内部资料 · 第 X 页”已用 `clean_pdf_lines()` 按页码行规则清理；生产环境更稳的是跨页重复行识别 + 可配置正则。
 - **Markdown**：按 `##` 标题分段，每块带 heading。
 - **固定 token 窗口切分**：用 `tiktoken` 的 `cl100k_base` 编码后按 80 token / overlap 15 硬切；实测会把中文从字符/句子中间切开（例如 `rag-guide.md` 第二块开头出现替换字符 `。`），且不保留 heading；结构化切分在 120 token 上限内按句子边界合并，保持标题段落完整，并带 `heading` / `page` metadata。
 - 注意：主项目 `TokenTextSplitter` 也是按 CL100K token 计数；这里用 Python `tiktoken` 对齐同一 tokenizer 口径。
@@ -60,6 +60,5 @@ $py = "C:\Users\laiju\AppData\Local\Programs\Python\Python313\python.exe"
 
 ## 下一步
 
-- 增加 PDF 页眉/页脚清洗规则；
 - 结构化切分接入主项目解析链路（按格式路由 + metadata 保留）；
-- 验收通过后把结论写进 `notes/rag-全流程.md`。
+- 验收通过后进入 9.2 重排 Rerank。

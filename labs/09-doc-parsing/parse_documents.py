@@ -129,12 +129,26 @@ def parse_docx(path: Path) -> dict:
     return {"source": path.name, "type": "docx", "title": title, "blocks": blocks}
 
 
+def clean_pdf_lines(text: str) -> str:
+    """清理 PDF 抽取后常见的页码/页脚行。
+
+    示例规则：整行包含“第 N 页”就丢弃（如“内部资料 · 第 1 页”）。
+    生产环境更稳的做法是按多页重复出现的首/尾行自动识别页眉页脚，并允许配置正则规则。
+    """
+    kept = []
+    for line in text.split("\n"):
+        if re.search(r"第\s*\d+\s*页\s*$", line):
+            continue
+        kept.append(line)
+    return _clean("\n".join(kept))
+
+
 def parse_pdf(path: Path) -> dict:
-    """PDF：按页提取文本；页眉页脚/分页会原样出现在文本里，后续需要清洗。"""
+    """PDF：按页提取文本；清洗页码/页脚噪声后保留页码 metadata。"""
     reader = PdfReader(str(path))
     blocks: list[dict] = []
     for page_no, page in enumerate(reader.pages, 1):
-        text = _clean(page.extract_text() or "")
+        text = clean_pdf_lines(page.extract_text() or "")
         if text:
             blocks.append({"heading": "", "page": page_no, "text": text})
     meta_title = ""
