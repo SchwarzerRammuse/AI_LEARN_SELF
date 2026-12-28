@@ -37,7 +37,7 @@ projects/spring-ai-demo/  # Java 主项目：Spring Boot 4.2.0 + Spring AI 2.1.0
 - `/rag?question=&source=`（切分 → bge-m3 向量化 → **PgVectorStore** 检索 top-3，可选 `metadata.source` 过滤 → 带【来源】回答）
 - `/rag/hybrid?question=&source=`（向量召回 + 关键词召回 + RRF 融合，返回 `hits` 明细）
 
-**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**阶段二·深化「向量库与检索（RAG-2）」已完成**（路线见 README 八）：① 手写向量检索、② HNSW 索引与调参、③ 元数据过滤 + 混合检索、④ 检索评测 `labs/07-rag-eval/`、⑤ Qdrant 对比 `labs/08-qdrant/`（内存 + 真实 Windows 服务端；学习流程见 `notes/向量库与检索.md` 6.1–6.9）、⑥ 收口（面试口径见 notes 第七节）均已完成。之后：RAG 优化（重排 / 多格式文档）。
+**当前进度**：阶段一完成；阶段二完成 骨架/多轮/@Tool/RAG 最小闭环/VectorStore 抽象/**Neon pgvector 真实向量库**。**阶段二·深化「向量库与检索（RAG-2）」已完成**（路线见 README 八）：① 手写向量检索、② HNSW 索引与调参、③ 元数据过滤 + 混合检索、④ 检索评测 `labs/07-rag-eval/`、⑤ Qdrant 对比 `labs/08-qdrant/`（内存 + 真实 Windows 服务端；学习流程见 `notes/向量库与检索.md` 6.1–6.9）、⑥ 收口（面试口径见 notes 第七节）均已完成。**下一阶段：RAG 优化与收官项目**（计划见 `notes/rag-优化与收官项目计划.md`）：⑦ 多格式文档解析与切分优化、⑧ rerank、⑨ 查询优化、⑩ 生成质量/引用/上下文管理、⑪ 评测升级，然后做 Java + Spring AI 收官项目。
 
 ## 3. 技术要点（速记）
 - 模型两套：chat = DeepSeek `https://api.deepseek.com` / `deepseek-chat`；embedding = 硅基流动 `https://api.siliconflow.cn/v1` / `BAAI/bge-m3`（**1024 维**，免费）。DeepSeek 无 embedding 接口。
