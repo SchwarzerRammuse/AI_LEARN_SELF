@@ -109,7 +109,9 @@ AI_LEARN_SELF/
 │   ├── 04-tool-calling/ # 第 4 天：工具调用（function calling）
 │   ├── 05-react-agent/  # 第 5 天：手写 ReAct Agent 循环
 │   ├── 06-vector-search/# 阶段二深化①：手写 pgvector 向量检索 SQL（embed_query.py + sql/）
-│   └── 07-rag-eval/     # 阶段二深化④：检索评测（评测集 + recall@k / MRR 脚本）
+│   ├── 07-rag-eval/     # 阶段二深化④：检索评测（评测集 + recall@k / MRR 脚本）
+│   ├── 08-qdrant/       # 阶段二深化⑤：Qdrant 对比 + 6.1–6.7 分步教学脚本
+│   └── 09-doc-parsing/  # 阶段二收官⑦：多格式文档解析与切分对比
 └── projects/            # 主项目（Java + Spring AI）
     └── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 主项目（/chat、流式、/chat/multi 多轮、/chat/tool 工具调用、/rag RAG）
 ```

@@ -84,7 +84,7 @@ winget install --id Python.Python.3.13 --scope user --source winget --accept-pac
 python -m pip install requests
 ```
 
-目前所有练习（`labs/`）只用标准库 + `requests`，不需要建虚拟环境。
+目前练习（`labs/`）按需安装的 Python 依赖：`requests`、`psycopg[binary]`、`qdrant-client`；文档解析实验（`labs/09-doc-parsing/`）另用 `python-docx`、`pypdf`、`beautifulsoup4`、`reportlab`。不需要建虚拟环境。
 
 ## 3. Git 与 GitHub（SSH）
 

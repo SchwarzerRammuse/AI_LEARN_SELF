@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>RAG 常见问题</title>
+  <style>.nav { color: red; }</style>
+</head>
+<body>
+  <nav>首页 | 文档 | 登录</nav>
+  <script>console.log("这是一段应该被清理的脚本")</script>
+  <h1>RAG 常见问题</h1>
+  <h2>为什么需要混合检索</h2>
+  <p>向量检索擅长语义相似，但对型号、缩写等精确词不一定稳定。</p>
+  <p>关键词检索能补充精确匹配，两者用 RRF 融合通常更稳。</p>
+  <h2>为什么要重排</h2>
+  <p>向量召回追求快，先把候选找出来；重排模型再对少量候选精排。</p>
+  <footer>版权所有 · 页脚噪声</footer>
+</body>
+</html>
