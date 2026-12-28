@@ -4,6 +4,7 @@
 > 目标：先补齐 RAG 应用层剩余关键能力，再用一个完整 Java + Spring AI 项目收官。
 > 学习节奏：每节先讲原理 → 真实可运行 demo → 验收问答 → 更新 md 并 commit/push；不只看不练。
 > 语言分工：`labs/` 用 Python 理解概念；收官项目用 Java + Spring AI 落地（延续主项目路线）。
+> 贴近真实原则：即使教学 lab 也尽量使用真实外部 API、真实 tokenizer（CL100K）和真实向量库服务（Qdrant/pgvector）；简化只保留在样本规模上，不再用内存手算余弦、玩具向量代替真实链路。
 
 ## 一、剩余知识模块
 
