@@ -88,7 +88,7 @@
   - [x] ④ 检索评测：`labs/07-rag-eval/`（14 条评测集、Hit/Recall/MRR、200/30 vs 100/20 切分对比）
   - [x] ⑤ Qdrant 对比与学习流程：`labs/08-qdrant/`（本地内存 + Windows 真实服务端 v1.20.4、同 14 题评测与 payload 过滤，结果与 pgvector 一致）；详细流程见 `notes/向量库与检索.md` 第六节 6.1–6.9
   - [x] ⑥ 收口（已完成，详见「八、阶段二·深化」）
-- [ ] 阶段二继续：RAG 优化（⑦ 多格式解析、⑧ 重排已完成；⑨ 查询优化实验已跑，待验收；下一步 ⑩ 生成质量）
+- [ ] 阶段二继续：RAG 优化（⑦ 多格式解析、⑧ 重排、⑨ 查询优化已完成；下一步 ⑩ 生成质量与引用）
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -205,7 +205,7 @@ git push
 
 - [x] ⑦ 多格式文档解析与切分优化（md / txt / html / pdf / docx → 统一切片 + metadata；含 PDF 页码页脚清洗、token 级切分对比、真实 Qdrant parent-child 检索）
 - [x] ⑧ 重排 Rerank（召回 TopN → 精排 TopK，对比 Hit/Recall/MRR 与耗时；14 题实测 Hit@3 85.7% → 100%，Qdrant 约 16 ms、rerank API 约 628 ms）
-- [ ] ⑨ 查询优化（query rewrite / multi-query / HyDE，对比效果与成本）
+- [x] ⑨ 查询优化（query rewrite / multi-query / HyDE，对比效果与成本；14 题实测 Rewrite Hit@3 85.7%→92.9%，HyDE 100%，Multi-Query 无提升但耗时增加）
 - [ ] ⑩ 生成质量、引用与上下文管理（引用追溯、无答案兜底、流式输出）
 - [ ] ⑪ 评测升级与回归（评测集扩到 30–50 条，检索 + 答案质量对比）
 - [ ] 收官项目：技术文档 RAG 知识库助手（设计 → 入库 → 检索问答 → 评测 → 工程化交付）
