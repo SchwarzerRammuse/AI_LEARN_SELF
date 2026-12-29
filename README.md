@@ -89,9 +89,9 @@
   - [x] ⑤ Qdrant 对比与学习流程：`labs/08-qdrant/`（本地内存 + Windows 真实服务端 v1.20.4、同 14 题评测与 payload 过滤，结果与 pgvector 一致）；详细流程见 `notes/向量库与检索.md` 第六节 6.1–6.9
   - [x] ⑥ 收口（已完成，详见「八、阶段二·深化」）
 - [x] 阶段二继续：RAG 优化（⑦–⑪ 已全部完成；实验在 `labs/09-doc-parsing/` ~ `labs/13-eval-upgrade/`）
-- [ ] 收官项目：群聊 RAG 知识库与群友模拟器 `projects/group-chat-rag/`（本地 Markdown 群聊导入 → 会话切分 → Qdrant → rerank → 带引用问答 / 群友模拟聊天 → 本地 Web GUI → 评测；**已完成样本分析与 P0 设计初稿 `notes/群聊RAG收官项目设计.md`，待确认后开始写代码**）
+- [ ] 收官项目：群聊 RAG 知识库与群友模拟器 `projects/group-chat-rag/`（微信/QQ 群聊、QQ 私聊 Markdown 导入 → 会话切分 → Qdrant → rerank → 带引用问答 / 群友模拟聊天 → 本地 Web GUI → 评测；**3 份样本已验证，P0 设计初稿 `notes/群聊RAG收官项目设计.md`，待确认后开始写代码**）
 
-> **交接状态（2026-12-29）**：阶段二·深化 RAG-2 与收官 RAG 优化 9.1–9.5 均已收口并推送；收官项目方向定为**群聊 RAG 知识库与群友模拟器**（`projects/group-chat-rag/`，本地 Markdown 群聊数据，个人/群友消遣用），真实 Markdown 样本已验证，P0 设计初稿见 `notes/群聊RAG收官项目设计.md`，下一步确认后开始 P1 目录骨架与解析器。换电脑继续前先 `git pull`，按 `docs/environment.md` 确认 Python / JDK / `.env`，并启动本机 Qdrant 服务端（`http://127.0.0.1:6333/healthz`）。
+> **交接状态（2026-12-29）**：阶段二·深化 RAG-2 与收官 RAG 优化 9.1–9.5 均已收口并推送；收官项目方向定为**群聊 RAG 知识库与群友模拟器**（`projects/group-chat-rag/`，本地 Markdown 群聊/私聊数据，个人/群友消遣用），已验证微信群 + QQ 群 + QQ 私聊 3 份真实导出样本，P0 设计初稿见 `notes/群聊RAG收官项目设计.md`，下一步确认后开始 P1 目录骨架与解析器。换电脑继续前先 `git pull`，按 `docs/environment.md` 确认 Python / JDK / `.env`，并启动本机 Qdrant 服务端（`http://127.0.0.1:6333/healthz`）。
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
