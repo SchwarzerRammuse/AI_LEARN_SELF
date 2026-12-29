@@ -89,9 +89,9 @@
   - [x] ⑤ Qdrant 对比与学习流程：`labs/08-qdrant/`（本地内存 + Windows 真实服务端 v1.20.4、同 14 题评测与 payload 过滤，结果与 pgvector 一致）；详细流程见 `notes/向量库与检索.md` 第六节 6.1–6.9
   - [x] ⑥ 收口（已完成，详见「八、阶段二·深化」）
 - [x] 阶段二继续：RAG 优化（⑦–⑪ 已全部完成；实验在 `labs/09-doc-parsing/` ~ `labs/13-eval-upgrade/`）
-- [ ] 收官项目：群聊 RAG 知识库与群友陪聊助手 `projects/group-chat-rag/`（本地 Markdown 群聊导入 → 会话切分 → Qdrant → rerank → 带引用问答 / 群友人设陪聊 → 本地 Web GUI → 评测；**待确认 Markdown 样本格式与 GUI 方案，尚未开始写代码**）
+- [ ] 收官项目：群聊 RAG 知识库与群友模拟器 `projects/group-chat-rag/`（本地 Markdown 群聊导入 → 会话切分 → Qdrant → rerank → 带引用问答 / 群友模拟聊天 → 本地 Web GUI → 评测；**已完成样本分析与 P0 设计初稿 `notes/群聊RAG收官项目设计.md`，待确认后开始写代码**）
 
-> **交接状态（2026-12-28）**：阶段二·深化 RAG-2 与收官 RAG 优化 9.1–9.5 均已收口并推送；收官项目方向定为**群聊 RAG 知识库与群友陪聊助手**（`projects/group-chat-rag/`，本地 Markdown 群聊数据，个人/群友消遣用），下次从 **P0 设计**开始。换电脑继续前先 `git pull`，按 `docs/environment.md` 确认 Python / JDK / `.env`，并启动本机 Qdrant 服务端（`http://127.0.0.1:6333/healthz`）。
+> **交接状态（2026-12-29）**：阶段二·深化 RAG-2 与收官 RAG 优化 9.1–9.5 均已收口并推送；收官项目方向定为**群聊 RAG 知识库与群友模拟器**（`projects/group-chat-rag/`，本地 Markdown 群聊数据，个人/群友消遣用），真实 Markdown 样本已验证，P0 设计初稿见 `notes/群聊RAG收官项目设计.md`，下一步确认后开始 P1 目录骨架与解析器。换电脑继续前先 `git pull`，按 `docs/environment.md` 确认 Python / JDK / `.env`，并启动本机 Qdrant 服务端（`http://127.0.0.1:6333/healthz`）。
 
 更细的每日进度见下方「学习路线与进度」勾选项。
 
@@ -104,7 +104,7 @@ AI_LEARN_SELF/
 │   └── environment.md   # 本地环境部署手册（VS Code 扩展、Python、Git/SSH、.env、Neon 向量库）
 ├── skills/
 │   └── ai-learn/SKILL.md  # 项目协作/复现 Skill：给后续 AI 助手一键了解现状、命令与踩坑
-├── notes/               # 学习笔记（YYYY-MM-DD.md）；概念专题：embedding-向量化.md、rag-全流程.md、向量库与检索.md
+├── notes/               # 学习笔记（YYYY-MM-DD.md）；概念专题：embedding-向量化.md、rag-全流程.md、向量库与检索.md、群聊RAG收官项目设计.md
 ├── labs/                # 手写练习（脱离框架的小实验，Python 为主）
 │   ├── 01-hello-llm/    # 第 1 天：调通模型 API
 │   ├── 02-multi-turn/   # 第 2 天：手写多轮对话（维护 messages 历史）
@@ -120,7 +120,8 @@ AI_LEARN_SELF/
 │   ├── 12-context-answer/ # 阶段二收官⑩：上下文构造、带引用回答与无答案兜底
 │   └── 13-eval-upgrade/ # 阶段二收官⑪：30 题评测集、LLM judge 答案指标与回归对比
 └── projects/            # 主项目（Java + Spring AI）
-    └── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 主项目（/chat、流式、/chat/multi 多轮、/chat/tool 工具调用、/rag RAG）
+    ├── spring-ai-demo/  # Spring Boot 4.2.0 + Spring AI 2.1.0 主项目（/chat、流式、/chat/multi 多轮、/chat/tool 工具调用、/rag RAG）
+    └── group-chat-rag/  # 收官项目：群聊 RAG 与群友模拟器（待创建）
 ```
 
 ## 六、约定
@@ -213,7 +214,7 @@ git push
 - [x] ⑨ 查询优化（query rewrite / multi-query / HyDE，对比效果与成本；14 题实测 Rewrite Hit@3 85.7%→92.9%，HyDE 100%，Multi-Query 无提升但耗时增加）
 - [x] ⑩ 生成质量、引用与上下文管理（引用追溯、无答案兜底、流式输出；`labs/12-context-answer/` 已验证阈值过滤/去重/token 预算/编号引用/两层拒答）
 - [x] ⑪ 评测升级与回归（30 题固定评测集 + 检索指标 + LLM judge 答案指标；naive vs guarded 实测 citation_correct 0 → 92%，`labs/13-eval-upgrade/`）
-- [ ] 收官项目：技术文档 RAG 知识库助手（设计 → 入库 → 检索问答 → 评测 → 工程化交付）
+- [ ] 收官项目：群聊 RAG 知识库与群友模拟器 `projects/group-chat-rag/`（P0 设计已完成初稿：解析 → 切片 → Qdrant → 检索问答 / 群友模拟 → 本地 Web GUI → 评测）
 
 ### 阶段三：生产化（第 6–8 周）
 
